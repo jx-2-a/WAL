@@ -1,36 +1,51 @@
-# WAL — 小说写作 AI Agent
+# 叙间 · WAL 2.0
 
 [![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue)](https://www.python.org/)
 [![DeepSeek](https://img.shields.io/badge/LLM-DeepSeek-purple)](https://platform.deepseek.com/)
 [![SQLite](https://img.shields.io/badge/storage-SQLite%203-green)](https://www.sqlite.org/)
 
-WAL（Writing Assistant Library）是长篇小说写作助手。叙间网页工作台用于读写正文、管理设定和人物、审核草案。仓库也提供终端 Agent。
+叙间是 WAL 的长篇小说工作台。可以用浏览器写作、读正文和审核草案，也可以部署到小服务器，从电脑或手机访问同一个项目。
+
+- **写作**。逐章读取前情，写完后自审并归档章节总结。人物、设定和故事线随正文需要补充。
+- **阅读与评价**。正文支持全屏、字体和字号调整。章节评价进入后续写作备忘。
+- **提交与定时任务**。可选接入番茄投稿与平台回执，也可在常在线服务器上运行定时任务。
 
 ## 快速开始
 
-安装 Python 3.12 或更新版本，在仓库根目录执行。
+安装 Python 3.12 或更新版本，然后克隆 2.0 分支。
+
+```sh
+git clone --branch WAL-2.0 https://github.com/jx-2-a/WAL.git
+cd WAL
+```
+
+### Windows
 
 ```powershell
 py -3 -m venv .venv
-..venvScriptspython.exe -m pip install -r requirements.txt
-Copy-Item .env.example .env
-..venvScriptspython.exe ui-prototype/server.py
+& './.venv/Scripts/python.exe' -m pip install -r requirements.txt
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+& './.venv/Scripts/python.exe' ui-prototype/server.py
 ```
 
-macOS / Linux：
+### macOS / Linux
 
 ```bash
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-cp .env.example .env
+[ -f .env ] || cp .env.example .env
 .venv/bin/python ui-prototype/server.py
 ```
 
 打开浏览器访问 [叙间工作台](http://127.0.0.1:18765/)，新建项目并填写项目来源。使用 DeepSeek 时，在本机 `.env` 中填写 `DEEPSEEK_API_KEY`，并在「设置 → 模型接入」核对模型 ID。浏览项目和手工编辑无需模型密钥。
 
-Windows 可用 `.\ui-prototype\start-ui.ps1` 打开 Edge 独立窗口。SSH 拆分部署、手机版、番茄和后台计划见 [工作台使用说明](ui-prototype/README.md)。
+Windows 可用 `.\ui-prototype\start-ui.ps1` 打开 Edge 独立窗口。
 
-### 终端 Agent
+### 小服务器和手机
+
+需要跨设备访问或后台定时写作时，按[小服务器部署说明](ui-prototype/README.md#小服务器的手机访问)启动回环 API 和网页前端，再配置 Tailscale HTTPS。手机连上同一网络即可打开工作台，也可以按 [Android 打包说明](android-reader/README.md) 构建自己的 APK。
+
+### 终端 Agent（可选）
 
 ```powershell
 .\start.ps1                # 交互选择项目
@@ -50,6 +65,9 @@ Windows 可用 `.\ui-prototype\start-ui.ps1` 打开 Edge 独立窗口。SSH 拆�
 | `AGENT.md`、`Rule.md` | 创作提示词和项目维护规则 |
 
 `.env`、`config/` 和 `projects/` 由部署者本地维护。它们可能含密钥、小说正文、投稿会话和运行状态。网页状态也会缓存在浏览器中。
+
+<details>
+<summary>终端 Agent 进阶用法</summary>
 
 ## 本地模型（Ollama / LM Studio / vLLM）
 
@@ -287,6 +305,8 @@ WAL/
 - **数据安全**: 检查点备份、回滚前自动备份
 - **持久记忆**: `save_agent_memory` / `get_agent_memory`，重启不丢失
 - **终端兼容**: 自动检测 Win10 蓝底控制台 → 改黑色背景；老控制台 emoji→ASCII 自动降级
+
+</details>
 
 ## 许可
 
