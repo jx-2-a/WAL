@@ -134,6 +134,8 @@ class WebREPL:
         self._runtime = {}          # 网页设置面板热重载值（model/thinking/temperature）
         self._last_settings = []    # 最近提交的设置 schema，on_setting 后重发刷新面板
         self._auto_task = ""        # 自主模式当前任务（每轮提醒注入）
+        self._auto_paused = False   # 作者打断后，禁止自动循环自行恢复
+        self._pending_guidance: str | None = None  # 生成中收到的作者新指令
         self.agent: AgentLoop | None = None
         self.project = project or ""   # 可被 _resolve_project 更新
 
@@ -318,54 +320,64 @@ class WebREPL:
     # ============================================================
 
     def _build_settings_schema(self) -> list[dict]:
-        model = self._runtime.get("model") or self.agent.llm.model
-        thinking = bool(self.agent.llm.thinking)
-        temp = self.agent.temperature
-        max_tokens = int(self._runtime.get("max_tokens", 16384))
-        effort = self._runtime.get("reasoning_effort") or self.agent.llm.reasoning_effort or "high"
-        model_opts = [model] + [m for m in _MODEL_OPTIONS if m != model]
-        return [
-            {"key": "model", "label": "模型", "type": "select", "value": model,
-             "options": [{"label": m, "value": m} for m in model_opts]},
-            {"key": "thinking", "label": "思考模式", "type": "toggle", "value": thinking},
-            {"key": "reasoning_effort", "label": "思考强度", "type": "select", "value": effort,
-             "options": [{"label": "低 low", "value": "low"},
-                         {"label": "高 high", "value": "high"},
-                         {"label": "最大 max", "value": "max"}]},
-            {"key": "temperature", "label": "Temperature", "type": "number", "value": temp},
-            {"key": "max_tokens", "label": "Max Tokens", "type": "number", "value": max_tokens},
-        ]
+        """AIO-style profile-driven settings; connection fields never drift."""
+        from wal.engine.model_registry import load_registry
+        registry = load_registry()
+        llm = self.agent.llm
+        profile_key = llm.model_profile or registry.default
+        profile = registry.profiles.get(profile_key, {})
+        fields = [{"key": "model_profile", "label": "模型", "type": "select",
+                   "value": profile_key,
+                   "options": [{"label": p.get("label", key), "value": key}
+                               for key, p in registry.profiles.items()]}]
+        for key in profile.get("params", []):
+            if key == "model":
+                continue
+            if key == "thinking":
+                fields.append({"key": key, "label": "思考模式", "type": "toggle", "value": bool(llm.thinking)})
+            elif key == "reasoning_effort":
+                fields.append({"key": key, "label": "思考强度", "type": "select",
+                               "value": llm.reasoning_effort or "high",
+                               "options": [{"label": "低 low", "value": "low"}, {"label": "高 high", "value": "high"}, {"label": "最大 max", "value": "max"}]})
+            elif key == "temperature":
+                fields.append({"key": key, "label": "Temperature", "type": "number", "value": self.agent.temperature})
+            elif key == "max_tokens":
+                fields.append({"key": key, "label": "Max Tokens", "type": "number", "value": int(self._runtime.get("max_tokens", profile.get("max_tokens", 16384)))})
+        return fields
 
     def on_setting(self, key: str, value) -> None:
-        """网页设置面板改动（settings_set）→ 热重载应用，并重发 settings 确认。"""
-        self._runtime[key] = value
+        """Apply one AIO-style profile setting and confirm it back to Hub."""
         if self.agent is None:
             return
         try:
-            if key == "model":
-                self.agent.llm.model = str(value)
-                self._session.log(f"已应用: 模型 = {value}", level="info")
+            if key == "model_profile":
+                from wal.engine import resolve_llm_config
+                profile = resolve_llm_config(model_profile=str(value))
+                llm = self.agent.llm
+                for attr, source in (("model_profile", "model_profile"), ("provider", "provider"), ("protocol", "protocol"),
+                                     ("base_url", "base_url"), ("api_key", "api_key"), ("model", "model"),
+                                     ("thinking", "thinking"), ("reasoning_effort", "reasoning_effort")):
+                    setattr(llm, attr, profile.get(source, getattr(llm, attr, "")))
+                llm.profile_params = profile.get("params", [])
+                llm.max_context_tokens = int(profile.get("max_context_tokens", 0) or 0)
+                llm.is_local = bool(profile.get("is_local", False))
+                llm.supports_deepseek_thinking = llm.protocol == "openai" and (llm.provider == "deepseek" or "api.deepseek.com" in llm.base_url)
+                self.agent.temperature = float(profile.get("temperature", self.agent.temperature))
+                self.agent.refresh_llm_context_budget()
+                self._runtime = {"model_profile": llm.model_profile, "max_tokens": profile.get("max_tokens", 16384)}
+                self._session.log(f"已应用模型档案: {value}", level="info")
             elif key == "thinking":
                 self.agent.llm.thinking = bool(value)
-                self._session.log(f"已应用: 思考模式 = {'开' if value else '关'}", level="info")
             elif key == "reasoning_effort":
                 self.agent.llm.reasoning_effort = str(value)
-                self._session.log(f"已应用: 思考强度 = {value}", level="info")
             elif key == "temperature":
                 self.agent.temperature = float(value)
-                self._session.log(f"已应用: temperature = {value}", level="info")
             elif key == "max_tokens":
                 self._runtime["max_tokens"] = int(value)
-                self._session.log(f"已应用: max_tokens = {value}", level="info")
-            # 更新本地 schema 对应项并重发 → 前端设置面板显示新值
-            for s in self._last_settings:
-                if s.get("key") == key:
-                    s["value"] = value
-            if self._last_settings:
-                self._session.set_settings(self._last_settings)
-        except Exception:
-            pass
-
+            self._last_settings = self._build_settings_schema()
+            self._session.set_settings(self._last_settings)
+        except Exception as e:
+            self._session.log(f"设置未能应用：{e}", level="hint")
     # ============================================================
     #  流式回合（核心：精确的 stream / thinking 生命周期）
     # ============================================================
@@ -439,11 +451,12 @@ class WebREPL:
                 agent._handle_tool_calls(
                     tool_calls_result, content=full or None,
                     reasoning_content=tool_reasoning or reasoning or None)
-                # 工具批后检查用户引导（网页随时可发消息）
+                # 工具批后收到的新消息要中止本轮自动推进，留给自动循环安全处理。
                 g = self._session.poll_guidance()
                 if g:
-                    self._session.user_message(g)
-                    agent.messages.append({"role": "user", "content": g})
+                    self._queue_auto_guidance(g)
+                    interrupted = True
+                    break
                 continue
 
             # 纯文本回复 → 完成
@@ -464,7 +477,7 @@ class WebREPL:
         self._session.stream_end(None)
         self._session.set_status("")
         if interrupted:
-            self._session.log("已打断。", level="hint")
+            self._session.log("已打断当前自动回合；未完成的生成不会写入小说。", level="hint")
             return ""
 
         # 轮数耗尽：强制 LLM 总结（同 run_turn 回退）
@@ -485,8 +498,51 @@ class WebREPL:
         return final
 
     def _check_interrupt(self) -> bool:
-        """网页『打断』按钮 → 中断标志。"""
-        return self._session.pop_interrupt()
+        """处理 Hub 打断按钮与自动模式中的作者新消息。"""
+        if self._session.pop_interrupt():
+            self._auto_paused = True
+            return True
+        if self.agent.mode == AgentMode.AUTONOMOUS:
+            guidance = self._session.poll_guidance()
+            if guidance:
+                self._queue_auto_guidance(guidance)
+                return True
+        return False
+
+    def _queue_auto_guidance(self, guidance: str) -> None:
+        """保存作者在自动回合中发来的指令，并阻止旧任务继续。"""
+        self._pending_guidance = guidance.strip()
+        self._auto_paused = True
+
+    @staticmethod
+    def _is_stop_auto_command(text: str) -> bool:
+        """识别退出自动模式的显式命令。"""
+        return text.strip().lower() in {"/stop-auto", "/sa"}
+
+    def _pause_or_apply_auto_guidance(self) -> bool:
+        """处理已打断的自动回合；返回 True 表示自动循环应结束。"""
+        if not self._auto_paused:
+            return False
+
+        guidance = self._pending_guidance
+        self._pending_guidance = None
+        self._auto_paused = False
+
+        if not guidance:
+            self._session.set_status("")
+            self._session.log("自主模式已暂停。发送新指令继续，或 /stop-auto 退出。", level="hint")
+            return True
+
+        if self._is_stop_auto_command(guidance):
+            self._switch_mode_command(AgentMode.WRITING)
+            self._session.log("已退出自主模式，回到写作模式。", level="info")
+            return True
+
+        self._session.user_message(guidance)
+        self._auto_task = guidance
+        self._session.log("已采用作者的新指令，旧的自动任务已停止。", level="info")
+        self._do_turn(guidance)
+        return self.agent.mode != AgentMode.AUTONOMOUS or self._auto_paused
 
     # ============================================================
     #  自主模式连续推进
@@ -511,11 +567,16 @@ class WebREPL:
             self._session.log(msg, level="info")
             return
         self.agent.reset_auto_counters()
-        self._session.log("自主模式 — 设定方向后自动推进；每轮之间 2s 倒计时可点击打断", level="info")
+        self._auto_paused = False
+        self._pending_guidance = None
+        self._session.log("自主模式 — 点击打断会暂停；发送新消息会替换任务；/stop-auto 退出。", level="info")
 
     def _auto_continue(self) -> None:
         task = self._auto_task
         while self.agent.mode == AgentMode.AUTONOMOUS:
+            if self._pause_or_apply_auto_guidance():
+                return
+            task = self._auto_task
             self._session.set_status("自主模式 · 2s 后自动继续，可点击打断")
             woke = self._session.sleep(2.0)
             if not woke:
@@ -525,13 +586,7 @@ class WebREPL:
             # 用户引导优先
             g = self._session.poll_guidance()
             if g:
-                self._session.user_message(g)
-                self._auto_task = g
-                try:
-                    self._do_turn(g)
-                except Exception:
-                    import traceback
-                    self._session.log(traceback.format_exc()[-2000:], level="info")
+                self._queue_auto_guidance(g)
                 continue
             # 每轮注入任务提醒，防止遗忘目标或空转
             reminder = (
@@ -545,6 +600,8 @@ class WebREPL:
             except Exception:
                 import traceback
                 self._session.log(traceback.format_exc()[-2000:], level="info")
+            if self._pause_or_apply_auto_guidance():
+                return
             stop_reason = self.agent.check_auto_stop_reason()
             if stop_reason:
                 self._session.set_status("")
@@ -617,8 +674,8 @@ def main():
     parser.add_argument("--file-root", action="append", default=[],
                         help="Hub 文件服务根目录（可多次），默认 AGENT_FILE_ROOTS 分号分隔")
     parser.add_argument("--project", default="", help="小说项目名称（默认自动选择/恢复）")
-    parser.add_argument("--model", default="deepseek-v4-flash", help="LLM 模型 (默认: deepseek-v4-flash)")
-    parser.add_argument("--base-url", default="https://api.deepseek.com/v1", help="API 地址")
+    parser.add_argument("--model", default=None, help="LLM 模型（默认读取 WAL_LLM_MODEL）")
+    parser.add_argument("--base-url", default=None, help="OpenAI 兼容 API 地址（默认读取 WAL_LLM_BASE_URL）")
     parser.add_argument("--api-key", default=None, help="API Key (默认从 .env / 环境变量读取)")
     parser.add_argument("--mode", default="writing",
                         choices=["writing", "planning", "autonomous"],
@@ -631,9 +688,11 @@ def main():
     if not hub.startswith("ws://") and not hub.startswith("wss://"):
         hub = "ws://" + hub
 
-    api_key = args.api_key or os.environ.get("DEEPSEEK_API_KEY", "")
-    if not api_key:
-        sys.exit("[ERROR] DEEPSEEK_API_KEY 未设置！请在 .env 或环境变量中配置")
+    from wal.engine import resolve_llm_config
+    config = resolve_llm_config(args.api_key, args.model, args.base_url)
+    api_key = config["api_key"]
+    if not api_key and config["is_local"] != "True":
+        sys.exit("[ERROR] 未配置 LLM API Key！请设置 WAL_LLM_API_KEY（或 DEEPSEEK_API_KEY）。")
 
     file_roots = list(args.file_root)
     if not file_roots:
@@ -666,8 +725,8 @@ def main():
         session,
         project=args.project,
         api_key=api_key,
-        model=args.model,
-        base_url=args.base_url,
+        model=config["model"],
+        base_url=config["base_url"],
         mode=mode_map[args.mode],
         saved_state=saved,
         label=session._label,

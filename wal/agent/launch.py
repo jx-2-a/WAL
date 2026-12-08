@@ -13,8 +13,8 @@ if project_root not in sys.path:
 def main():
     parser = argparse.ArgumentParser(description="WAL 小说写作 Agent")
     parser.add_argument("project", help="小说项目名称")
-    parser.add_argument("--model", default="deepseek-v4-pro", help="LLM 模型 (默认: deepseek-v4-pro)")
-    parser.add_argument("--base-url", default="https://api.deepseek.com/v1", help="API 地址")
+    parser.add_argument("--model", default=None, help="LLM 模型（默认读取 WAL_LLM_MODEL）")
+    parser.add_argument("--base-url", default=None, help="OpenAI 兼容 API 地址（默认读取 WAL_LLM_BASE_URL）")
     parser.add_argument("--api-key", default=None, help="API Key (默认从环境变量读取)")
     parser.add_argument("--quiet", action="store_true", default=False,
                         help="以安静模式启动（隐藏工具调用详情）")
@@ -26,13 +26,14 @@ def main():
     from wal.agent.repl import TerminalREPL
     from wal.agent.modes import AgentMode
 
-    api_key = args.api_key or os.environ.get("DEEPSEEK_API_KEY", "")
+    from wal.engine import resolve_llm_config
+    config = resolve_llm_config(args.api_key, args.model, args.base_url)
+    api_key = config["api_key"]
 
-    if not api_key:
-        print("[ERROR] DEEPSEEK_API_KEY 未设置！")
-        print("  请在 .env 文件或环境变量中设置 DEEPSEEK_API_KEY")
+    if not api_key and config["is_local"] != "True":
+        print("[ERROR] 未配置 LLM API Key！请设置 WAL_LLM_API_KEY（或 DEEPSEEK_API_KEY）。")
+        print("  本地模型请设置 WAL_LLM_PROVIDER=ollama/local 和 WAL_LLM_BASE_URL。")
         sys.exit(1)
-
     mode_map = {
         "writing": AgentMode.WRITING,
         "planning": AgentMode.PLANNING,
@@ -42,8 +43,8 @@ def main():
     repl = TerminalREPL(
         project_name=args.project,
         api_key=api_key,
-        model=args.model,
-        base_url=args.base_url,
+        model=config["model"],
+        base_url=config["base_url"],
         mode=mode_map[args.mode],
         quiet=args.quiet,
     )

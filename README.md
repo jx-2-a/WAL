@@ -4,26 +4,33 @@
 [![DeepSeek](https://img.shields.io/badge/LLM-DeepSeek-purple)](https://platform.deepseek.com/)
 [![SQLite](https://img.shields.io/badge/storage-SQLite%203-green)](https://www.sqlite.org/)
 
-WAL (Writing Assistant Library) 是一个面向百万字级长篇网文的 AI 写作助手。终端交互式 Agent，调用 DeepSeek API，自动管理剧情结构、追踪角色弧光、推进写作流程。
+WAL（Writing Assistant Library）是长篇小说写作助手。叙间网页工作台用于读写正文、管理设定和人物、审核草案。仓库也提供终端 Agent。
 
 ## 快速开始
 
-### 1. 安装依赖
+安装 Python 3.12 或更新版本，在仓库根目录执行。
 
 ```powershell
-pip install -r requirements.txt
+py -3 -m venv .venv
+..venvScriptspython.exe -m pip install -r requirements.txt
+Copy-Item .env.example .env
+..venvScriptspython.exe ui-prototype/server.py
 ```
 
-### 2. 配置 API Key
+macOS / Linux：
 
-```powershell
-copy .env.example .env
-# 编辑 .env，填入 DeepSeek API Key
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+cp .env.example .env
+.venv/bin/python ui-prototype/server.py
 ```
 
-> 获取: https://platform.deepseek.com/api_keys
+打开浏览器访问 [叙间工作台](http://127.0.0.1:18765/)，新建项目并填写项目来源。使用 DeepSeek 时，在本机 `.env` 中填写 `DEEPSEEK_API_KEY`，并在「设置 → 模型接入」核对模型 ID。浏览项目和手工编辑无需模型密钥。
 
-### 3. 启动
+Windows 可用 `.\ui-prototype\start-ui.ps1` 打开 Edge 独立窗口。SSH 拆分部署、手机版、番茄和后台计划见 [工作台使用说明](ui-prototype/README.md)。
+
+### 终端 Agent
 
 ```powershell
 .\start.ps1                # 交互选择项目
@@ -33,6 +40,38 @@ copy .env.example .env
 
 ---
 
+## 源码位置
+
+| 目录或文件 | 用途 |
+|---|---|
+| `ui-prototype/` | 叙间网页、创作 API、手机阅读和发布入口 |
+| `wal/` | 终端 Agent、模型配置、存储和写作技能 |
+| `android-reader/` | Android WebView 外壳源码 |
+| `AGENT.md`、`Rule.md` | 创作提示词和项目维护规则 |
+
+`.env`、`config/` 和 `projects/` 由部署者本地维护。它们可能含密钥、小说正文、投稿会话和运行状态。网页状态也会缓存在浏览器中。
+
+## 本地模型（Ollama / LM Studio / vLLM）
+
+模型档案与服务配置统一维护在 `wal/engine/models.yaml`，格式与 AIO 的 `AIO/Local/models.yaml` 一致。通过 `WAL_MODEL_PROFILE=local-qwen35-4b` 选择档案；终端和 Hub 网页读取同一份目录。
+
+
+
+WAL 支持提供 OpenAI 兼容 `POST /v1/chat/completions` 接口的本地模型服务。将以下配置填入 `.env` 后直接启动；本地服务不需要 DeepSeek API Key。
+
+```env
+# Ollama 示例（先执行 ollama serve，并拉取模型：ollama pull qwen3）
+WAL_LLM_PROVIDER=ollama
+WAL_LLM_MODEL=qwen3
+WAL_LLM_BASE_URL=http://127.0.0.1:11434/v1
+```
+
+```powershell
+.\start.ps1 项目名
+# 临时覆盖：.\start.ps1 项目名 -Model qwen3 -BaseUrl http://127.0.0.1:11434/v1
+```
+
+LM Studio 使用 `WAL_LLM_PROVIDER=local` 和 `http://127.0.0.1:1234/v1`。vLLM 与 llama.cpp 填入各自 OpenAI 兼容服务的 `/v1` 地址。为保证兼容，本地请求不会发送 DeepSeek 专属的 `thinking` 和 `reasoning_effort` 参数。
 ## 三种工作模式
 
 | 模式 | 切换 | 工具数 | 用途 |

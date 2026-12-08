@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>小说发布模拟页</title>
+<h1>小说发布模拟页</h1>
+<p>作品 <strong id="book">山谷试刊</strong></p>
+<p>分卷 <strong id="volume">第一卷</strong></p>
+<form id="editor">
+ <label>章号 <input name="number" type="number" min="1" required></label>
+ <label>章节标题 <input name="title" required></label>
+ <label>章节正文 <textarea name="body" rows="6" required></textarea></label>
+ <button type="submit">提交审核</button>
+</form>
+<dialog aria-labelledby="confirm-heading">
+ <h2 id="confirm-heading">确认提交</h2>
+ <p id="confirmation"></p>
+ <form method="dialog">
+  <button value="cancel">取消</button>
+  <button value="submit">确认提交</button>
+ </form>
+</dialog>
+<p role="status" id="feedback"></p>
+<table aria-label="章节列表">
+ <thead><tr><th>分卷</th><th>章号</th><th>标题</th><th>状态</th></tr></thead>
+ <tbody></tbody>
+</table>
+<script>
+const editor = document.querySelector('#editor');
+const confirmation = document.querySelector('dialog');
+const chapters = new Map();
+let staged;
+editor.onsubmit = event => {
+ event.preventDefault();
+ staged = {
+  volume: document.querySelector('#volume').textContent,
+  number: editor.elements.number.value,
+  title: editor.elements.title.value,
+  body: editor.elements.body.value
+ };
+ document.querySelector('#confirmation').textContent =
+  [document.querySelector('#book').textContent, staged.volume, staged.number, staged.title, staged.body.length].join(' · ');
+ confirmation.returnValue = '';
+ confirmation.showModal();
+};
+confirmation.onclose = () => {
+ if (confirmation.returnValue !== 'submit') return;
+ const key = staged.volume + '/' + staged.number;
+ const feedback = document.querySelector('#feedback');
+ if (chapters.has(key)) {
+  feedback.textContent = '该章已存在';
+  return;
+ }
+ chapters.set(key, staged);
+ const row = document.querySelector('tbody').insertRow();
+ for (const value of [staged.volume, staged.number, staged.title, '待审核']) {
+  row.insertCell().textContent = value;
+ }
+ feedback.textContent = '提交成功，待审核';
+};
+</script>
+</html>

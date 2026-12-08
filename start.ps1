@@ -1,4 +1,4 @@
-﻿# ============================================================
+# ============================================================
 #  WAL 小说写作 Agent — PowerShell 启动脚本
 #   
 #  用法:
@@ -9,8 +9,8 @@
 
 param(
     [string]$ProjectName = "",
-    [string]$Model = "deepseek-v4-flash",
-    [string]$BaseUrl = "https://api.deepseek.com/v1",
+    [string]$Model = "",
+    [string]$BaseUrl = "",
     [switch]$Quiet,
     [ValidateSet("writing", "planning", "autonomous")]
     [string]$Mode = "writing",
@@ -67,7 +67,7 @@ WAL 小说写作 Agent 启动器
      或在项目目录下创建 .env 文件: DEEPSEEK_API_KEY=sk-xxx
 
   2. 如果没有项目，先运行:
-     & d:\PyVenv\WAL\Scripts\python.exe -m wal.cli.main init 我的小说 --author "作者" --summary "简介" --genre "类型"
+     & .\.venv\Scripts\python.exe -m wal.cli.main init 我的小说 --author "作者" --summary "简介" --genre "类型"
 
 示例:
   .\start.ps1                       # 交互选择项目
@@ -104,11 +104,10 @@ if (Test-Path $envFile) {
 # ---- 激活虚拟环境 ----
 $venvRoot = if ($env:WAL_VENV) {
     $env:WAL_VENV
-} elseif (Test-Path (Join-Path $scriptDir ".venv\Scripts\Activate.ps1")) {
-    Join-Path $scriptDir ".venv"
 } else {
-    "d:\PyVenv\WAL"
+    Join-Path $scriptDir ".venv"
 }
+if (-not [IO.Path]::IsPathRooted($venvRoot)) { $venvRoot = Join-Path $scriptDir $venvRoot }
 $venvActivate = Join-Path $venvRoot "Scripts\Activate.ps1"
 if (Test-Path $venvActivate) {
     Write-Host "[WAL] Activating virtual environment..." -ForegroundColor Cyan
@@ -117,14 +116,20 @@ if (Test-Path $venvActivate) {
     Write-Host "[WAL] WARNING: Virtual environment not found at $venvActivate" -ForegroundColor Yellow
 }
 
+# ---- 解析 LLM 配置（WAL_LLM_* 优先，兼容原 DeepSeek 配置）----
+if (-not $Model) { $Model = if ($env:WAL_LLM_MODEL) { $env:WAL_LLM_MODEL } else { "deepseek-v4-flash" } }
+if (-not $BaseUrl) { $BaseUrl = if ($env:WAL_LLM_BASE_URL) { $env:WAL_LLM_BASE_URL } elseif ($env:DEEPSEEK_BASE_URL) { $env:DEEPSEEK_BASE_URL } elseif ($env:WAL_LLM_PROVIDER -eq "ollama") { "http://127.0.0.1:11434/v1" } else { "https://api.deepseek.com/v1" } }
+$isLocalLlm = $env:WAL_LLM_PROVIDER -in @("local", "ollama", "lm-studio", "vllm", "llamacpp") -or $BaseUrl -match "localhost|127\.0\.0\.1"
+$apiKeyForLlm = if ($env:WAL_LLM_API_KEY) { $env:WAL_LLM_API_KEY } else { $env:DEEPSEEK_API_KEY }
+
 # ---- 检查 API Key ----
-if (-not $env:DEEPSEEK_API_KEY) {
-    Write-Host "[WAL] DEEPSEEK_API_KEY not set!" -ForegroundColor Red
+if (-not $apiKeyForLlm -and -not $isLocalLlm) {
+    Write-Host "[WAL] LLM API Key not set!" -ForegroundColor Red
     Write-Host ""
     Write-Host "  Please set your DeepSeek API key:" -ForegroundColor Yellow
     Write-Host "    1. Create a .env file in project root: " -NoNewline
     Write-Host (Join-Path $scriptDir ".env") -ForegroundColor White
-    Write-Host '    2. Add line: DEEPSEEK_API_KEY=sk-your-key-here' -ForegroundColor White
+    Write-Host '    2. Add line: WAL_LLM_API_KEY=your-key-here' -ForegroundColor White
     Write-Host "    3. Or set environment variable: " -NoNewline
     Write-Host '$env:DEEPSEEK_API_KEY = "sk-..."' -ForegroundColor White
     Write-Host ""

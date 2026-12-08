@@ -198,9 +198,11 @@ class ContextManager:
         if not messages:
             return messages
 
-        # 1. System prompt 始终保留
-        system_msgs = [m for m in messages if m.get("role") == "system"]
-        non_system = [m for m in messages if m.get("role") != "system"]
+        # 1. 只保留真正的系统提示词。检索块仅服务当前回合，不能随会话持久化。
+        system_msgs = [m for m in messages if m.get("role") == "system"
+                       and not self._is_ephemeral_context(m)]
+        non_system = [m for m in messages if m.get("role") != "system"
+                      and not self._is_ephemeral_context(m)]
 
         # 2. 找出最近 N 轮（一轮 = user → assistant + tools ... 直到下个 user）
         recent = self._extract_recent_rounds(non_system, self.window_rounds)
@@ -317,12 +319,23 @@ class ContextManager:
                     new_messages.append({
                         "role": "system",
                         "content": context_block,
+                        "_ephemeral": True,
                     })
                     system_inserted = True
 
             return new_messages
         except Exception:
             return messages  # RAG 失败不影响主流程
+
+
+    @staticmethod
+    def _is_ephemeral_context(message: dict) -> bool:
+        """识别本轮检索注入的临时上下文，并兼容已保存的旧会话。"""
+        if message.get("_ephemeral"):
+            return True
+        content = str(message.get("content") or "").lstrip()
+        return message.get("role") == "system" and (
+            content.startswith("## 检索到的相关上下文") or content.startswith("[对话历史摘要]"))
 
     def reset(self) -> None:
         """重置累积摘要"""

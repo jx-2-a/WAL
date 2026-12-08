@@ -1,4 +1,4 @@
-"""LLM 客户端 — 支持 DeepSeek (OpenAI 兼容) + Anthropic API"""
+"""LLM 客户端 — 支持 DeepSeek 与本地 OpenAI 兼容模型服务。"""
 
 import os
 import json
@@ -7,7 +7,27 @@ from typing import Optional
 
 import httpx
 from loguru import logger
+from .model_registry import load_registry
+_LOCAL_PROVIDERS = {"local", "ollama", "lm-studio", "vllm", "llamacpp"}
 
+
+def resolve_llm_config(api_key: str | None = None, model: str | None = None,
+                       base_url: str | None = None, provider: str | None = None,
+                       model_profile: str | None = None) -> dict:
+    """Resolve an AIO-style model profile plus legacy WAL_LLM_* overrides."""
+    profile = load_registry().resolve({"model_profile": model_profile,
+        "api_key": api_key, "model": model, "api_base": base_url, "provider": provider})
+    # Legacy environment variables remain explicit overrides during migration.
+    if not model_profile and not os.environ.get("WAL_MODEL_PROFILE"):
+        profile["provider"] = os.environ.get("WAL_LLM_PROVIDER") or profile["provider"]
+        profile["api_base"] = os.environ.get("WAL_LLM_BASE_URL") or os.environ.get("DEEPSEEK_BASE_URL") or profile["api_base"]
+        profile["model"] = os.environ.get("WAL_LLM_MODEL") or os.environ.get("DEEPSEEK_MODEL") or profile["model"]
+    if api_key is None:
+        profile["api_key"] = os.environ.get("WAL_LLM_API_KEY") or profile.get("api_key", "")
+    profile["base_url"] = str(profile["api_base"]).rstrip("/")
+    profile["is_local"] = (profile.get("provider") in _LOCAL_PROVIDERS or
+                           "127.0.0.1" in profile["base_url"] or "localhost" in profile["base_url"])
+    return profile
 
 class LLMClient:
     """多后端 LLM 客户端，默认使用 DeepSeek (OpenAI 兼容协议)"""
@@ -15,23 +35,31 @@ class LLMClient:
     def __init__(
         self,
         api_key: str | None = None,
-        model: str = "deepseek-v4-pro",
-        base_url: str = "https://api.deepseek.com/v1",
-        provider: str = "openai",  # "openai" | "anthropic"
+        model: str | None = None,
+        base_url: str | None = None,
+        provider: str | None = None,
+        model_profile: str | None = None,
         timeout: int = 120,
         thinking: bool | None = None,
         reasoning_effort: str = "",
     ):
-        self.api_key = api_key or os.environ.get("DEEPSEEK_API_KEY", "")
-        self.model = model
-        self.base_url = base_url.rstrip("/")
-        self.provider = provider
+        config = resolve_llm_config(api_key, model, base_url, provider, model_profile)
+        self.api_key = config["api_key"]
+        self.model = config["model"]
+        self.base_url = config["base_url"]
+        self.provider = config["provider"]
+        self.protocol = config.get("protocol", "openai")
+        self.model_profile = config.get("model_profile", "")
+        self.profile_params = config.get("params", [])
+        self.max_context_tokens = int(config.get("max_context_tokens", 0) or 0)
+        self.is_local = bool(config["is_local"])
+        self.supports_deepseek_thinking = self.protocol == "openai" and (self.provider == "deepseek" or "api.deepseek.com" in self.base_url)
         self.timeout = timeout
         # 思考模式：默认关闭（省 token/延迟，temperature 才生效）。
         # 显式传参优先；否则读环境变量 DEEPSEEK_THINKING=1 开启。
-        self.thinking = thinking if thinking is not None else (os.environ.get("DEEPSEEK_THINKING", "0") == "1")
+        self.thinking = thinking if thinking is not None else bool(config.get("thinking", False))
         # 思考强度（DeepSeek: low | high | max），仅 thinking 开启时发送
-        self.reasoning_effort = reasoning_effort
+        self.reasoning_effort = reasoning_effort or config.get("reasoning_effort", "")
         self._client = self._new_client()
 
     def _new_client(self) -> httpx.Client:
@@ -59,11 +87,31 @@ class LLMClient:
     # ============================================================
 
     def _openai_headers(self) -> dict:
-        return {
-            "Authorization": f"Bearer {self.api_key}",
-            "Content-Type": "application/json",
-        }
+        headers = {"Content-Type": "application/json"}
+        if self.api_key:
+            headers["Authorization"] = f"Bearer {self.api_key}"
+        return headers
 
+    def _prepare_messages(self, messages: list[dict]) -> list[dict]:
+        """Use AIO's llama.cpp compatibility rule for strict Qwen templates."""
+        if self.protocol != "llama-cpp":
+            return messages
+        system_content = [str(message.get("content") or "") for message in messages
+                          if message.get("role") == "system"]
+        if not system_content:
+            return messages
+        remaining = [message for message in messages if message.get("role") != "system"]
+        return [{"role": "system", "content": "\n\n".join(system_content)}] + remaining
+
+    def _request_body(self, messages: list[dict], temperature: float, max_tokens: int, stream: bool) -> dict:
+        """Build requests using the same protocol branches as AIO."""
+        body = {"model": self.model, "messages": self._prepare_messages(messages),
+                "temperature": temperature, "max_tokens": max_tokens, "stream": stream}
+        if self.protocol == "llama-cpp":
+            body["chat_template_kwargs"] = {"enable_thinking": bool(self.thinking)}
+        elif self.supports_deepseek_thinking:
+            body["thinking"] = {"type": "enabled" if self.thinking else "disabled"}
+        return body
     def chat(
         self,
         messages: list[dict],
@@ -86,16 +134,10 @@ class LLMClient:
         Returns:
             {"content": "文本", "tool_calls": [...] | None}
         """
-        body = {
-            "model": self.model,
-            "messages": messages,
-            "temperature": temperature,
-            "max_tokens": max_tokens,
-            "stream": False,
-            "thinking": {"type": "enabled" if self.thinking else "disabled"},
-        }
+        body = self._request_body(messages, temperature, max_tokens, stream=False)
+
         effort = reasoning_effort or self.reasoning_effort
-        if self.thinking and effort:
+        if self.supports_deepseek_thinking and self.thinking and effort:
             body["reasoning_effort"] = effort
         if tools:
             body["tools"] = tools
@@ -134,16 +176,10 @@ class LLMClient:
         reasoning_effort: str = "",
     ):
         """流式请求 — 逐 token 输出"""
-        body = {
-            "model": self.model,
-            "messages": messages,
-            "temperature": temperature,
-            "max_tokens": max_tokens,
-            "stream": True,
-            "thinking": {"type": "enabled" if self.thinking else "disabled"},
-        }
+        body = self._request_body(messages, temperature, max_tokens, stream=True)
+
         effort = reasoning_effort or self.reasoning_effort
-        if self.thinking and effort:
+        if self.supports_deepseek_thinking and self.thinking and effort:
             body["reasoning_effort"] = effort
         if tools:
             body["tools"] = tools
@@ -171,11 +207,15 @@ class LLMClient:
                             break
                         try:
                             chunk = json.loads(data_str)
-                            delta = chunk.get("choices", [{}])[0].get("delta", {})
-                            finish_reason = chunk.get("choices", [{}])[0].get("finish_reason")
+                            choices = chunk.get("choices") or []
+                            # 兼容仅含 usage/keepalive 的空 choices 流式帧。
+                            if not choices:
+                                continue
+                            delta = choices[0].get("delta", {})
+                            finish_reason = choices[0].get("finish_reason")
 
                             # 思考链（DeepSeek reasoning_content）：增量推送 → thinking_delta
-                            reasoning = delta.get("reasoning_content")
+                            reasoning = delta.get("reasoning_content") or delta.get("reasoning")
                             if reasoning:
                                 reasoning_parts.append(reasoning)
                                 started = True
@@ -221,22 +261,27 @@ class LLMClient:
                         except json.JSONDecodeError:
                             continue
                 return
-            except httpx.TransportError:
+            except httpx.TransportError as exc:
                 if attempt >= 2 or started:
-                    raise
+                    raise RuntimeError(
+                        "远程模型连接中断；请重试。若持续发生，请检查网络或切换模型。"
+                    ) from exc
                 self._reset_client()
                 time.sleep(0.5 * (attempt + 1))
 
     def _parse_openai_response(self, data: dict) -> dict:
         """解析 OpenAI 格式响应"""
-        choice = data.get("choices", [{}])[0]
+        choices = data.get("choices") or []
+        if not choices:
+            return {"content": "[API Error] 模型服务返回了空响应。", "tool_calls": None}
+        choice = choices[0]
         message = choice.get("message", {})
 
         content = message.get("content") or ""
         tool_calls = message.get("tool_calls")
 
         result = {"content": content, "tool_calls": tool_calls}
-        reasoning = message.get("reasoning_content")
+        reasoning = message.get("reasoning_content") or message.get("reasoning")
         if reasoning:
             result["reasoning_content"] = reasoning
         return result

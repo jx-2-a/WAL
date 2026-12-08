@@ -1,0 +1,2730 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>叙间</title>
+<link rel="icon" type="image/png" href="/app-icon-192.png?v=3">
+<meta name="theme-color" content="#172129">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="workspace.css">
+<body>
+<div class="shell">
+ <aside id="sidebar" class="sidebar">
+  <div class="brand"><button id="toggleSidebar" class="brand-mark" type="button" aria-controls="sidebar" aria-expanded="true" aria-label="收起侧栏" title="收起侧栏"><svg class="brand-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7C9 4 6 4 3 5v13c3-1 6-1 9 2 3-3 6-3 9-2V5c-3-1-6-1-9 2Zm0 0v13"/></svg></button><div>叙间</div></div>
+  <nav id="mainNav" class="nav" aria-label="工作台">
+   <button id="workspaceNav" class="active" title="项目状态" aria-label="项目状态"><svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span class="label">项目状态</span></button>
+   <button id="draftScheduleNav" type="button" title="任务中心" aria-label="任务中心"><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M4 5l3-2m13 2-3-2M6 20l-1 2m13-2 1 2"/></svg><span class="label">任务中心</span></button>
+   <button id="projectRulesNav" type="button" title="项目约束" aria-label="项目约束"><svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3 8-8 10-5-2-8-5-8-10V6zM9 12l2 2 4-4"/></svg><span class="label">项目约束</span></button>
+   <hr class="nav-divider">
+   <button id="navSynopsis" title="故事梗概" aria-label="故事梗概"><svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h6"/></svg><span class="label">故事梗概</span></button>
+   <button id="navStory" title="故事脉络" aria-label="故事脉络"><svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16M6 5h12M6 12h8M6 19h12M18 3v4M14 10v4M18 17v4"/></svg><span class="label">故事脉络</span></button>
+   <button id="navSettingsLibrary" title="设定资料" aria-label="设定资料"><svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l4-1 3 15-4 1z"/></svg><span class="label">设定资料</span></button>
+   <button id="navItems" title="物品档案" aria-label="物品档案"><svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5m-9 5v9M7.5 5.5l9 5"/></svg><span class="label">物品档案</span></button>
+   <button id="navCharacters" title="人物档案" aria-label="人物档案"><svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM4 21v-2a8 6 0 0 1 16 0v2"/></svg><span class="label">人物档案</span></button>
+   <button id="navNetwork" title="故事网格" aria-label="故事网格"><svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l6-3M9 13l6 3M9 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg><span class="label">故事网格</span></button>
+   <button id="navProse" title="章节正文" aria-label="章节正文"><svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v14"/></svg><span class="label">章节正文</span></button>
+   <hr class="nav-divider">
+   <button id="randomNav" title="随机工具" aria-label="随机工具"><svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM7 7h.01M17 7h.01M12 12h.01M7 17h.01M17 17h.01"/></svg><span class="label">随机工具</span></button>
+  </nav>
+  <nav id="settingsMenu" class="nav settings-menu" aria-label="设置分类" hidden>
+   <button type="button" data-settings="appearancePanel" title="外观设置" aria-label="外观设置"><svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15A8 8 0 0 1 9 4 9 9 0 1 0 20 15z"/></svg><span class="label">外观设置</span></button>
+   <button type="button" data-settings="storagePanel" title="项目存放" aria-label="项目存放"><svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v7H4zM4 13h16v7H4zM7 8h.01M7 17h.01"/></svg><span class="label">项目存放</span></button>
+   <button type="button" data-settings="modelConnectionPanel" title="模型接入" aria-label="模型接入"><svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h5v6H4zM15 9h5v6h-5zM9 12h6M4 12H2m18 0h2"/></svg><span class="label">模型接入</span></button>
+   <button type="button" data-settings="workspaceInstallPanel" title="安装应用" aria-label="安装应用"><svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg><span class="label">安装应用</span></button>
+   <button type="button" data-settings="fanqieLoginPanel" title="番茄登录" aria-label="番茄登录"><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 8c-4-3-9 0-9 5a9 9 0 0 0 18 0c0-5-5-8-9-5Z"/><path d="M12 8V3m0 5 4-3m-4 3L8 5"/></svg><span class="label">番茄登录</span></button>
+   <button type="button" data-settings="serviceStatusPanel" title="服务状态" aria-label="服务状态"><svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-6 4 12 3-6h4"/></svg><span class="label">服务状态</span></button>
+   <button type="button" id="assistantSettingsNav" title="助手设置" aria-label="助手设置"><svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></svg><span class="label">助手设置</span></button>
+  </nav>
+  <footer>
+   <nav class="nav sidebar-footer-nav" aria-label="项目与设置">
+    <button id="projectsNav" type="button" title="项目管理" aria-label="项目管理">
+     <svg class="sidebar-icon sidebar-footer-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span id="sidebarProjectName">尚无项目</span>
+    </button>
+    <button id="settingsNav" type="button" aria-expanded="false" aria-controls="settingsMenu" title="设置" aria-label="设置">
+     <svg class="sidebar-icon sidebar-footer-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M8 4v4M15 10v4M10 16v4"/></svg>
+    </button>
+   </nav>
+  </footer>
+ </aside>
+ <main class="main">
+  <header class="topbar"><div class="project-status" role="status"><span>当前项目</span><strong class="status-label" id="currentProjectName"></strong><span>当前位置</span><strong class="status-label" id="pageLocation">项目状态</strong></div><div class="agent-topbar-actions" aria-hidden="true"></div></header>
+  <div class="main-scroll">
+   <div class="content">
+   <section id="noProject" hidden class="card novel-empty"><h1>先创建一个小说项目</h1><p>故事梗概、故事线、设定和章节都保存在项目下。</p><button id="startProject" class="primary" style="margin-top:20px">创建项目</button></section>
+   <section id="workspace">
+    <div class="heading"><h1>项目状态</h1></div>
+    <dl class="project-stats" aria-label="创作资料数量">
+     <div class="card"><dt>故事梗概</dt><dd data-count="synopsis">0</dd></div>
+     <div class="card"><dt>故事线</dt><dd data-count="story">0</dd></div>
+     <div class="card"><dt>设定库</dt><dd data-count="setting">0</dd></div>
+     <div class="card"><dt>人物</dt><dd data-count="characters">0</dd></div>
+     <div class="card"><dt>故事网格</dt><dd data-count="network">0</dd></div>
+     <div class="card"><dt>已完成章节</dt><dd data-count="prose">0</dd></div>
+    </dl>
+    <section class="novel-section" aria-label="小说创作">
+     <template id="characterRecordSearch">
+      <form id="characterRecordSearchForm" class="novel-form">
+       <label>记录关键词<input name="recordQuery" type="search" placeholder="关系、时间、状态、地点、备注等"></label>
+       <label>故事线<select name="storyLine"><option value="">全部故事线</option></select></label>
+       <label>事件或场景<input name="event" type="search" placeholder="事件、章节、故事线或地点"></label>
+       <label>人物状态<select name="recordState"><option value="">全部状态</option></select></label>
+       <label>参与记录<select name="participation">
+        <option value="">全部人物</option><option value="unassigned">该事件未登记参与</option>
+       </select></label>
+       <button type="reset">清除条件</button>
+      </form>
+     </template>
+     <div id="characterList" class="list-control" hidden></div>
+     <div id="itemList" class="list-control" hidden></div>
+     <div id="chapterList" class="list-control" hidden></div>
+     <div id="novelActions" class="novel-tabs" role="group" aria-label="创作内容"><button id="charactersTab" class="active">人物卡片</button><button id="storyTab">故事线</button><button id="addNovel" class="primary" style="margin-left:auto">＋ 新建人物</button></div>
+     <div id="novelLayout" class="novel-layout"><div id="novelList" class="novel-list"></div><p id="creativeCardListEmpty" class="muted" hidden></p><div class="card" id="novelEditor"></div></div>
+     <div class="novel-status" id="novelStatus" role="status"></div>
+    </section>
+    <section class="project-progress" aria-labelledby="projectProgressTitle">
+     <h2 id="projectProgressTitle">创作进展</h2>
+     <div id="projectProgressCards" class="project-progress-cards">
+      <div class="project-progress-column">
+       <button id="openStorySource" type="button" class="project-progress-card">
+       <span>项目来源</span><span id="sourceProgress" class="muted"></span><span aria-hidden="true">›</span>
+       <span id="sourceProgressPreview" class="project-progress-preview"></span>
+       </button>
+       <button type="button" class="project-progress-card" data-page="navSynopsis">
+       <span>故事梗概</span><span class="muted" data-progress="synopsis"></span><span aria-hidden="true">›</span>
+       <span class="project-progress-preview"></span>
+       </button>
+       <button type="button" class="project-progress-card" data-page="navStory">
+       <span>故事线</span><span class="muted" data-progress="story"></span><span aria-hidden="true">›</span>
+       <span class="project-progress-preview"></span>
+       </button>
+       <button type="button" class="project-progress-card" data-page="navSettingsLibrary">
+       <span>设定库</span><span class="muted" data-progress="setting"></span><span aria-hidden="true">›</span>
+       <span class="project-progress-preview"></span>
+       </button>
+      </div>
+      <div class="project-progress-column">
+       <button type="button" class="project-progress-card" data-page="navCharacters">
+       <span>人物</span><span class="muted" data-progress="characters"></span><span aria-hidden="true">›</span>
+       <span class="project-progress-preview"></span>
+       </button>
+       <button type="button" class="project-progress-card" data-page="navNetwork">
+       <span>故事网格</span><span class="muted" data-progress="network"></span><span aria-hidden="true">›</span>
+       <span class="project-progress-preview"></span>
+       </button>
+       <button type="button" class="project-progress-card" data-page="navProse">
+       <span>章节</span><span class="muted" data-progress="prose"></span><span aria-hidden="true">›</span>
+       <span class="project-progress-preview"></span>
+       </button>
+      </div>
+     </div>
+    </section>
+   </section>
+   <section id="sourcePage" hidden>
+    <div class="heading"><h1>项目来源</h1><button id="backToProjectStatus" class="list-icon-button" type="button" title="返回项目状态" aria-label="返回项目状态"><span class="list-icon list-icon-back" aria-hidden="true"></span></button></div>
+    <section class="card project-source" aria-labelledby="sourceTitle">
+     <h2 id="sourceTitle"><label for="storySource">我想讲一个什么样的故事？</label></h2>
+     <textarea id="storySource" class="editor" placeholder="写下最想讲的故事，或促使你动笔的那个念头。"></textarea>
+     <div class="toolbar">
+      <span class="muted" id="sourceStatus" role="status"></span>
+      <div class="project-actions">
+       <button id="lockSource" type="button" aria-pressed="false">锁定</button>
+      </div>
+     </div>
+    </section>
+    <details id="legacyProjectDraft" class="card" hidden>
+     <summary>之前的灵感草稿</summary>
+     <p id="legacyProjectDraftText" class="result"></p>
+    </details>
+   </section>
+     <section id="draftSchedulePanel" aria-label="任务中心" hidden>
+      <div class="heading"><h1>任务中心</h1></div>
+      <div class="card">
+      <div class="project-actions">
+       <span id="draftProjectStatus" role="status"></span>
+       <button id="toggleDraftProjectLock" type="button">锁定项目</button>
+       <button id="toggleDraftProjectFinished" type="button">标记完结</button>
+      </div>
+      <p id="projectTaskOverview" class="muted" aria-live="polite"></p>
+      <form id="projectTaskForm" class="novel-form" hidden>
+       <div class="project-actions">
+        <label>任务<input name="title" required maxlength="160"></label>
+        <label>数量<input name="goal" type="number" min="1" max="999" value="1" required></label>
+        <label>单位<input name="unit" maxlength="12" value="项" required></label>
+        <label>触发间隔（小时）<input name="interval" type="number" min="1" max="8760" step="1" placeholder="留空为手动"></label>
+        <label class="checkbox-label"><input name="enabled" type="checkbox" checked>启用任务</label>
+        <button type="submit" class="primary">添加</button>
+       </div>
+      </form>
+      <p id="projectTaskFeedback" role="status"></p>
+      <div id="projectTaskList" class="list-control"></div>
+      <details id="legacyDraftSchedules" hidden>
+       <summary>已有定时计划</summary>
+       <p id="draftScheduleOverview" class="muted"></p>
+       <ul id="draftScheduleList"></ul>
+      </details>
+      <p id="draftScheduleStatus" role="status"></p>
+      </div>
+     </section>
+   <section id="projectRulesPage" hidden>
+    <div class="heading"><h1>项目约束</h1></div>
+    <div class="card">
+     <form id="projectRulesForm" class="novel-form">
+      <h2>作品设计</h2>
+      <label>语言风格<textarea name="style" maxlength="3000"></textarea></label>
+      <label>每章目标字数<input name="chapterWords" type="number" min="1500" max="12000" step="100" value="4000" required></label>
+      <label>单次舒适字数<input name="sectionWords" type="number" min="1500" max="2000" step="100" value="1800" required></label>
+      <output id="chapterSectionEstimate"></output>
+      <label>当前项目的 Agent 规则<textarea name="rules" class="editor" placeholder="例如：保持第三人称，不改动人物已确定的动机。"></textarea></label>
+      <div class="toolbar">
+       <span id="projectRulesStatus" class="muted" role="status"></span>
+       <button type="submit" class="primary">保存约束</button>
+      </div>
+     </form>
+     <form id="projectBookForm" class="novel-form">
+      <h2>书籍资料</h2>
+      <div class="project-book-fields">
+       <label class="project-book-title">书名<input name="title" maxlength="15" required></label>
+       <label>主角<input name="lead" maxlength="5"></label>
+       <label>第二主角<input name="secondLead" maxlength="5"></label>
+       <label>签约模式<select name="mode"><option value="半连载模式">半连载</option><option value="完本模式">完本</option></select></label>
+       <label>目标读者<select name="audience"><option value="">待选择</option><option value="男频">男频</option><option value="女频">女频</option></select></label>
+       <label>主分类<input name="category" maxlength="30" placeholder="番茄分类名称"></label>
+       <label>内容标签<input name="tags" maxlength="120" placeholder="用顿号分隔"></label>
+      </div>
+      <label>简介<textarea name="introduction" rows="4" minlength="50" maxlength="500" required></textarea></label>
+      <div class="toolbar">
+       <span id="projectBookStatus" class="muted" role="status"></span>
+       <div class="project-actions">
+        <button id="prepareFanqieBook" type="button">同步番茄书籍</button>
+        <button type="submit" class="primary">保存</button>
+       </div>
+      </div>
+     </form>
+     <form id="projectNotesForm" class="novel-form">
+      <label>助手备忘<textarea name="notes" rows="5" placeholder="每行一条，可编辑或删除助手留下的备忘。"></textarea></label>
+      <div class="toolbar">
+       <span id="projectNotesStatus" class="muted" role="status"></span>
+       <button type="submit" disabled>保存备忘</button>
+      </div>
+     </form>
+    </div>
+   </section>
+   <section id="projects" class="projects"><div class="heading"><div><h1>项目管理</h1></div><div class="project-actions"><button id="batchMode" class="disclosure-button" type="button" aria-expanded="false" aria-controls="batchTools">批量管理</button><button id="showNewProject" class="disclosure-button" type="button" aria-expanded="false" aria-controls="newProject">新建项目</button></div></div><form id="newProject" hidden class="new-project card"><input id="projectName" aria-label="新项目名称" placeholder="输入新项目名称" maxlength="60" required><button class="primary">创建项目</button></form><div id="batchTools" class="card batch-tools" hidden>
+    <select id="projectFilter" aria-label="按项目状态筛选">
+     <option value="all">全部项目</option><option value="locked">已锁定</option>
+     <option value="unlocked">未锁定</option><option value="current">当前项目</option>
+    </select>
+    <div class="project-actions">
+     <span id="projectSelection" role="status"></span>
+     <button id="lockProjects" type="button">锁定</button>
+     <button id="unlockProjects" type="button">解锁</button>
+     <button id="deleteProjects" class="danger" type="button">删除</button>
+    </div>
+   </div><p id="projectFeedback" class="notice" role="status"></p><p id="emptyProjectList" class="card" hidden>暂无项目。</p><div id="projectList" class="project-list"></div></section>
+   <section id="randomPage" hidden>
+    <div class="heading"><h1>随机工具</h1></div>
+    <form id="randomDrawForm">
+     <div id="randomOptions" class="list-control"></div>
+    </form>
+    <span id="randomStatus" class="muted list-control-note" role="status"></span>
+    <div id="randomResultList" class="list-control"></div>
+   </section>
+   <section id="randomHistoryPage" hidden>
+    <div class="heading"><div class="list-control-heading"><h1>抽取记录</h1><span id="randomHistoryStatus" class="muted list-control-note" role="status"></span></div><button id="backToRandom" class="list-icon-button" type="button" title="返回" aria-label="返回"><span class="list-icon list-icon-back" aria-hidden="true"></span></button></div>
+    <div id="randomHistoryList" class="list-control"></div>
+   </section>
+   <section id="randomDetailPage" hidden>
+    <div class="heading"><h1 id="randomDetailTitle"></h1><button id="backToRandomHistory" class="list-icon-button" type="button" title="返回" aria-label="返回"><span class="list-icon list-icon-back" aria-hidden="true"></span></button></div>
+    <div id="randomDetailContent" class="card list-detail-content"></div>
+   </section>
+
+   <section id="characterEditPage" hidden>
+    <div class="heading"><h1>人物信息</h1><button id="backToCharacters" class="list-icon-button" type="button" title="返回" aria-label="返回"><span class="list-icon list-icon-back" aria-hidden="true"></span></button></div>
+    <div id="characterEditBody"></div>
+    <section id="characterRecords" class="card" aria-label="人物记录">
+     <div class="list-control" id="characterRecordTable"></div>
+    </section>
+   </section>
+   <section id="creativeCardEditPage" hidden>
+    <div class="heading">
+     <div class="creative-edit-heading">
+      <h1 id="creativeCardEditTitle" tabindex="-1"></h1>
+      <span id="chapterWordCount" class="muted chapter-word-count" hidden></span>
+     </div>
+     <div class="project-actions">
+      <div id="chapterPreviewActions" class="project-actions" hidden>
+       <button id="openChapterReader" type="button">全屏阅读</button>
+       <span id="chapterCopyStatus" class="muted" role="status"></span>
+       <button id="toggleChapterInformation" class="list-icon-button" type="button" title="展开信息" aria-label="展开信息" aria-expanded="false" aria-controls="novelEditor"><span class="list-icon list-icon-info" aria-hidden="true"></span></button>
+       <button id="copyChapterText" class="list-icon-button" type="button" title="复制正文" aria-label="复制正文"><span class="list-icon list-icon-copy" aria-hidden="true"></span></button>
+      </div>
+      <button id="backToCreativeCards" class="list-icon-button" type="button" title="返回" aria-label="返回"><span class="list-icon list-icon-back" aria-hidden="true"></span></button>
+     </div>
+    </div>
+    <div id="creativeCardEditBody">
+     <header id="chapterReaderBar" class="chapter-reader-bar" hidden>
+      <button id="closeChapterReader" type="button">退出全屏</button>
+      <strong id="chapterReaderTitle"></strong>
+     </header>
+     <article id="chapterPreview" class="card chapter-preview" aria-label="章节正文" hidden>
+      <details class="chapter-reader-settings">
+       <summary>阅读设置</summary>
+       <div class="project-actions">
+        <label>字体 <select id="chapterReaderFont"><option value="serif">宋体</option><option value="sans">黑体</option><option value="kai">楷体</option></select></label>
+        <label>字号 <select id="chapterReaderSize"><option value="16">16</option><option value="18" selected>18</option><option value="20">20</option><option value="22">22</option><option value="24">24</option></select></label>
+       </div>
+      </details>
+      <p id="chapterPreviewBody" class="chapter-preview-body"></p>
+     </article>
+     <nav id="chapterPager" class="chapter-pager" aria-label="相邻章节" hidden>
+      <button id="previousChapter" type="button"><span aria-hidden="true">←</span> 上一章</button>
+      <button id="toggleChapterFeedback" type="button" aria-expanded="false" aria-controls="chapterFeedbackForm">评价</button>
+      <button id="nextChapter" type="button">下一章 <span aria-hidden="true">→</span></button>
+     </nav>
+     <form id="chapterFeedbackForm" class="card novel-form" hidden>
+      <label>续写建议<textarea name="feedback" maxlength="240" required placeholder="例如：下一章从吴有田开沟写起，留意时间衔接。"></textarea></label>
+      <div class="project-actions"><button type="submit" class="primary">保存到备忘</button><span role="status" id="chapterFeedbackStatus"></span></div>
+     </form>
+    </div>
+   </section>
+   <section id="creationPage" hidden><div class="heading">
+    <div>
+     <div class="creation-title-row">
+      <h1 id="creationTitle" tabindex="-1"></h1>
+      <div class="project-actions creative-card-actions">
+       <button id="manageCreativeCards" class="list-icon-button" type="button" title="管理卡片" aria-label="管理卡片" hidden><span class="list-icon list-icon-manage" aria-hidden="true"></span></button>
+       <button id="selectAllCreativeCards" type="button" hidden>全选</button>
+       <button id="deleteCreativeCards" class="danger" type="button" hidden>删除</button>
+       <button id="exitCreativeCardManagement" class="list-icon-button" type="button" title="退出管理" aria-label="退出管理" hidden><span class="list-icon list-icon-close" aria-hidden="true"></span></button>
+      <button id="addCreativeCard" class="list-icon-button" type="button" title="新建" aria-label="新建" hidden><span class="list-icon list-icon-add" aria-hidden="true"></span></button>
+      </div>
+     </div>
+     <p id="creationDescription"></p>
+    </div>
+   </div><div id="creationBody"></div></section>
+   <section id="settings" hidden>
+    <div class="heading"><div><h1 id="settingsHeading">外观</h1></div></div>
+    <nav id="assistantSettingsMenu" class="project-actions assistant-settings-menu" aria-label="助手设置分类" hidden>
+     <button type="button" data-settings="assistantBehaviorPanel">助手行为</button>
+     <button type="button" data-settings="agentRulesPanel">助手约束</button>
+     <button type="button" data-settings="writingSkillsPanel">写作技能</button>
+    </nav>
+    <div class="stack">
+     <section id="appearancePanel" class="card" aria-label="外观">
+      <div class="settings-body">
+       <div class="row">
+        <label for="colorMode">明暗模式</label>
+        <select id="colorMode" class="settings-select">
+         <option value="light">浅色</option>
+         <option value="dark">深色</option>
+        </select>
+       </div>
+       <div class="row">
+        <label for="accent">主题颜色</label>
+        <select id="accent" class="settings-select">
+         <option value="indigo">靛蓝</option><option value="green">青绿</option>
+         <option value="slate">灰蓝</option><option value="plum">梅紫</option>
+         <option value="custom">自定义</option>
+        </select>
+       </div>
+       <div class="row" id="customThemeRow" hidden>
+        <span>自定义主题色</span>
+        <button id="themePickerToggle" class="disclosure-button theme-color-button" type="button" aria-expanded="false" aria-controls="themePicker">
+         <span class="theme-swatch" aria-hidden="true"></span><span id="themeColorLabel">#424FB4</span>
+        </button>
+       </div>
+       <div id="themePicker" class="theme-picker" hidden>
+        <div class="theme-picker-value">
+         <label for="customTheme">HEX</label>
+         <input id="customTheme" type="text" value="#424FB4" maxlength="7" autocomplete="off" spellcheck="false" pattern="#?[0-9A-Fa-f]{6}" aria-describedby="themeColorError">
+        </div>
+        <div id="themeColorError" class="notice" role="status"></div>
+        <label class="theme-channel"><span>红</span><input type="range" min="0" max="255" data-channel="0"><output></output></label>
+        <label class="theme-channel"><span>绿</span><input type="range" min="0" max="255" data-channel="1"><output></output></label>
+        <label class="theme-channel"><span>蓝</span><input type="range" min="0" max="255" data-channel="2"><output></output></label>
+       </div>
+       <p id="themeStatus" class="notice" role="status"></p>
+      </div>
+     </section>
+     <section id="storagePanel" class="card" aria-label="项目存放" hidden><div class="settings-body"><p id="noProjectStorage" class="muted">请先打开一个项目。</p><div id="resourceSettings" hidden><form id="resourceForm" class="new-project" style="margin-bottom:10px"><input id="resourcePath" aria-label="当前项目资源存放路径" placeholder="例如 D:\\Novels\\我的小说" required><button type="submit">保存路径</button></form><p class="muted">路径属于当前项目，保存在浏览器设置中。</p><div id="resourceStatus" class="notice" role="status"></div></div></div></section>
+     <section id="modelConnectionPanel" class="card model-connection" aria-label="模型接入" hidden>
+      <form id="modelConnectionForm" class="stack">
+       <fieldset>
+        <legend>连接</legend>
+        <div class="model-fields">
+         <label>API Base URL<input name="base" type="url" required></label>
+         <label>模型 ID<input name="model" required maxlength="200"></label>
+         <label>密钥变量<input name="keyEnv" placeholder="DEEPSEEK_API_KEY" spellcheck="false"></label>
+         <label>超时（秒）<input name="timeout" type="number" min="5" max="300" required></label>
+        </div>
+       </fieldset>
+       <fieldset>
+        <legend>能力与生成参数</legend>
+        <div class="model-fields">
+         <label>上下文窗口（Token）<input name="context" type="number" min="256" max="4000000" required></label>
+         <label>输出上限（Token）<input name="output" type="number" min="1" max="500000" required></label>
+         <label>输出上限参数<select name="tokenField"><option value="max_tokens">max_tokens</option><option value="max_completion_tokens">max_completion_tokens</option></select></label>
+         <label>推理模式<select name="thinking"><option value="default">服务默认</option><option value="none">关闭思考（DeepSeek）</option><option value="low">低</option><option value="high">高</option><option value="max">最高</option></select></label>
+         <label>温度<input name="temperature" type="number" min="0" max="2" step="0.1" placeholder="留空使用服务默认"></label>
+         <label class="checkbox-label model-toggle"><input name="jsonMode" type="checkbox">随机候选使用 JSON 输出</label>
+        </div>
+       </fieldset>
+       <div class="toolbar">
+        <p id="modelConnectionStatus" class="muted" role="status"></p>
+        <div class="project-actions"><button id="checkModelConnection" type="button">检查连接</button><button type="submit">保存配置</button></div>
+       </div>
+      </form>
+     </section>
+     <section id="workspaceInstallPanel" class="card" aria-label="安装应用" hidden>
+      <p id="installWorkspaceStatus" class="muted" role="status"></p>
+      <a id="downloadWorkspaceApk" href="/xujian-reader.apk" download="xujian-reader.apk" hidden>下载 Android APK</a>
+      <button id="installWorkspace" type="button" class="primary" hidden>安装叙间</button>
+     </section>
+     <section id="assistantBehaviorPanel" class="card" aria-label="助手设置" hidden>
+      <div class="settings-body">
+      <div class="row"><label for="agentHistoryBatch">近期记录条数</label>
+       <select id="agentHistoryBatch" class="settings-select"><option value="10">10 条</option><option value="20">20 条</option><option value="30">30 条</option></select>
+      </div>
+      <div class="row"><label for="agentPauseOnClose">收起右栏时停止托管</label><input id="agentPauseOnClose" type="checkbox"></div>
+      <div class="row"><label for="agentAutoAccept">自动审核通过</label><input id="agentAutoAccept" type="checkbox"></div>
+      <div class="row"><label for="agentMaxRequests">每步模型请求上限</label>
+       <input id="agentMaxRequests" class="settings-select" type="number" inputmode="numeric" min="2" max="1024" step="1" value="16" required>
+      </div>
+      </div>
+     </section>
+     <section id="fanqieLoginPanel" class="card" aria-label="番茄登录" hidden>
+      <form id="fanqieLoginForm" class="novel-form" autocomplete="off">
+       <label>手机号或邮箱<input name="account" autocomplete="off" maxlength="256" required></label>
+       <label>密码<input name="password" type="password" autocomplete="off" maxlength="512" required></label>
+       <label class="checkbox-label"><input name="consent" type="checkbox" required>已阅读并同意番茄的用户协议和隐私政策</label>
+       <div class="toolbar">
+        <p id="fanqieLoginStatus" role="status"></p>
+        <div class="project-actions fanqie-login-actions">
+         <button id="checkFanqieSession" type="button">检查会话</button>
+         <button type="submit" class="primary">登录</button>
+         <button id="openFanqieVerification" type="button">打开验证窗口</button>
+         <button id="useSavedFanqieLogin" type="button" hidden>使用已保存账号</button>
+        </div>
+       </div>
+      </form>
+     </section>
+     <dialog id="fanqieVerificationDialog" class="list-control-dialog" aria-labelledby="fanqieVerificationTitle">
+      <h2 id="fanqieVerificationTitle">番茄人工验证</h2>
+      <img id="fanqieVerificationFrame" width="900" height="660" tabindex="0" draggable="false"
+       alt="远程番茄页面，可使用鼠标和键盘操作">
+      <div class="toolbar">
+       <p id="fanqieVerificationStatus" role="status"></p>
+       <div class="project-actions">
+        <button id="closeFanqieVerification" type="button">关闭</button>
+        <button id="finishFanqieVerification" type="button" class="primary">完成验证</button>
+       </div>
+      </div>
+     </dialog>
+     <section id="serviceStatusPanel" class="card" aria-label="服务状态" hidden>
+      <p id="serviceStatusText" role="status">正在读取服务状态…</p>
+      <dl id="serviceMetrics"></dl>
+      <div class="project-actions">
+       <button id="restartWorkspaceService" type="button" disabled>重启服务</button>
+       <button id="stopWorkspaceService" type="button" class="danger" disabled>关闭服务</button>
+      </div>
+     </section>
+     <section id="writingSkillsPanel" class="card" aria-label="写作技能" hidden>
+      <fieldset id="writingSkillSettings" class="writing-skill-settings" aria-label="已安装的写作技能" disabled>
+       <div id="writingSkillList" class="list-control"></div>
+       <p id="writingSkillStatus" class="muted" role="status"></p>
+      </fieldset>
+      <section id="writingSkillDetail" hidden>
+       <div class="skill-detail-heading">
+        <h2 id="writingSkillDetailTitle" tabindex="-1"></h2>
+        <div id="writingSkillFileHeader" class="skill-file-header"></div>
+        <button id="backToWritingSkills" class="list-icon-button" type="button" title="退出技能预览" aria-label="退出技能预览"><span class="list-icon list-icon-back" aria-hidden="true"></span></button>
+       </div>
+       <div id="writingSkillDocument"></div>
+      </section>
+     </section>
+     <section id="agentRulesPanel" class="card" aria-label="Agent 约束" hidden>
+      <form id="agentRulesForm" class="novel-form">
+       <div class="rules-editor-heading">
+        <label for="agentRulesInput">AGENT.md</label>
+        <button id="toggleAgentRulesMode" class="list-icon-button" type="button" title="编辑 AGENT.md" aria-label="编辑 AGENT.md" aria-controls="agentRulesInput agentRulesPreview">
+         <svg id="agentRulesEditIcon" class="rules-mode-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16-1 5 5-1L20 8l-4-4zM14 6l4 4"/></svg>
+         <svg id="agentRulesPreviewIcon" class="rules-mode-icon" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg>
+        </button>
+       </div>
+       <textarea id="agentRulesInput" name="rules" class="editor" spellcheck="false" placeholder="填写所有项目共同遵守的写作与协作规则。" hidden></textarea>
+       <article id="agentRulesPreview" class="rules-markdown-preview" aria-label="AGENT.md 预览"></article>
+       <div class="toolbar">
+        <span id="agentRulesStatus" class="muted" role="status"></span>
+        <button type="submit" class="primary" disabled>保存约束</button>
+       </div>
+      </form>
+     </section>
+    </div>
+   </section>
+   <div id="notice" class="notice" role="status" aria-live="polite"></div>
+   <p id="apiSyncStatus" class="notice" role="status" hidden></p>
+   </div>
+  </div>
+ </main>
+ <button id="toggleCreativeAgent" class="list-icon-button agent-toggle" type="button" title="展开创作助手 · 本地服务未连接" aria-label="展开创作助手 · 本地服务未连接" aria-expanded="false" aria-controls="creativeAgentSidebar"><span class="agent-glyph" aria-hidden="true">✦</span><span class="agent-connection-dot" aria-hidden="true"></span></button>
+ <div class="sidebar-resizer sidebar-resizer-left" role="separator" tabindex="0" aria-label="调整左侧栏宽度" aria-orientation="vertical" aria-controls="sidebar"></div>
+ <div class="sidebar-resizer sidebar-resizer-right" role="separator" tabindex="0" aria-label="调整创作助手宽度" aria-orientation="vertical" aria-controls="creativeAgentSidebar"></div>
+ <aside id="creativeAgentSidebar" class="agent-sidebar" aria-labelledby="creativeAgentTitle" hidden>
+  <header class="agent-sidebar-header">
+   <h2 id="creativeAgentTitle">创作助手</h2>
+   <span id="creativeAgentStatus" class="agent-state" data-state="idle" role="status">空闲</span>
+  </header>
+  <div id="creativeAgentActivity" class="agent-activity">
+   <ol id="creativeAgentSteps" class="agent-steps" aria-label="对话与创作进展" hidden></ol>
+   <p id="apiFeedback" class="notice" role="status"></p>
+  </div>
+  <div class="agent-footer">
+   <form id="creativeAgentChat" class="agent-chat">
+    <div id="agentCommentTarget" class="agent-comment-target" hidden>
+     <span id="agentCommentTargetText" class="muted"></span>
+     <button id="clearAgentComment" type="button" title="取消选择步骤" aria-label="取消选择步骤">×</button>
+    </div>
+    <textarea name="message" rows="1" maxlength="4000" required aria-label="给创作助手的评论" placeholder="输入评论或修改要求…" title="Enter 发送，Shift+Enter 换行"></textarea>
+    <div class="agent-composer-actions">
+     <div class="project-actions agent-review-actions">
+      <button id="discardApiChanges" type="button" hidden>放弃草案</button>
+      <button id="applyApiChanges" class="primary" type="button" hidden>审核并应用</button>
+      <button id="pauseAgentRound" type="button" hidden>暂停本轮</button>
+      <button id="viewAgentCheckpoint" type="button" hidden>未完成草稿</button>
+      <button id="nextCreativeAgentStep" class="primary" type="button" hidden>下一步</button>
+     </div>
+     <button id="toggleAgentHosting" type="button" aria-pressed="false">自动托管</button>
+     <button type="submit" class="list-icon-button agent-send" title="发送评论" aria-label="发送评论"><span aria-hidden="true">↑</span></button>
+    </div>
+   </form>
+  </div>
+ </aside>
+</div>
+<script src="workspace-list.js"></script>
+<script>
+const readerOnly = new URLSearchParams(location.search).get('mode') === 'reading';
+document.documentElement.toggleAttribute('data-reader-only', readerOnly);
+const storageKey = readerOnly ? 'wal.reader.workspace.v1' : 'wal.ui-prototype.v1';
+const el = id => document.getElementById(id);
+const sidebarToggle = el('toggleSidebar');
+sidebarToggle.onclick = () => {
+ // 同步侧栏可见性、布局和开关的无障碍状态。
+ const collapsed = el('sidebar').closest('.shell').classList.toggle('sidebar-collapsed');
+ const label = collapsed ? '展开侧栏' : '收起侧栏';
+ sidebarToggle.setAttribute('aria-expanded', String(!collapsed));
+ sidebarToggle.setAttribute('aria-label', label);
+ sidebarToggle.title = label;
+};
+const appearanceKey = 'wal.ui-prototype.appearance';
+const themeColors = {indigo: '#424fb4', green: '#216e60', slate: '#425d79', plum: '#79508a'};
+let customTheme = themeColors.indigo;
+const themeChannels = [...el('themePicker').querySelectorAll('[data-channel]')];
+
+function setThemePickerOpen(open) {
+ // 用同一个颜色按钮展开和收起取色面板。
+ el('themePicker').hidden = !open;
+ el('themePickerToggle').setAttribute('aria-expanded', String(open));
+}
+
+function renderCustomTheme() {
+ // 同步色块、HEX 和三个颜色通道。
+ const hex = customTheme.toUpperCase();
+ el('customTheme').value = hex;
+ el('themeColorLabel').textContent = hex;
+ el('themeColorError').textContent = '';
+ el('customTheme').removeAttribute('aria-invalid');
+ for (const channel of themeChannels) {
+  const start = 1 + Number(channel.dataset.channel) * 2;
+  const value = parseInt(hex.slice(start, start + 2), 16);
+  channel.value = value;
+  channel.nextElementSibling.value = value;
+ }
+}
+
+function applyAppearance(theme) {
+ // 保留预设兼容性，从主题色派生交互样式。
+ const selected = theme === 'custom' || Object.hasOwn(themeColors, theme) ? theme : 'indigo';
+ const color = selected === 'custom' ? customTheme : themeColors[selected];
+ el('accent').value = selected;
+ renderCustomTheme();
+ el('customThemeRow').hidden = selected !== 'custom';
+ if (selected !== 'custom') setThemePickerOpen(false);
+ document.documentElement.style.setProperty('--theme-color', color);
+}
+
+function saveAppearance() {
+ // 保存选项和自定义色，预设切换时仍记住上一次自定义颜色。
+ const theme = el('accent').value;
+ try {
+  localStorage.setItem(appearanceKey, JSON.stringify({theme, customTheme, mode: el('colorMode').value}));
+  el('themeStatus').textContent = '';
+ } catch {
+  el('themeStatus').textContent = '主题已应用，无法保存到当前浏览器。';
+ }
+}
+
+function applyColorMode(value) {
+ // 明暗模式独立于主题色，旧设置默认使用浅色。
+ const mode = value === 'dark' ? 'dark' : 'light';
+ el('colorMode').value = mode;
+ document.documentElement.dataset.colorMode = mode;
+ document.querySelector('meta[name="theme-color"]').content = mode === 'dark' ? '#141b25' : '#ced7e4';
+}
+
+for (const handle of document.querySelectorAll('.sidebar-resizer')) {
+ // Persist each width independently and keep the center usable at smaller window sizes.
+ const shell = handle.closest('.shell');
+ const left = handle.classList.contains('sidebar-resizer-left');
+ const side = left ? 'left' : 'right';
+ const panel = el(handle.getAttribute('aria-controls'));
+ const storageKey = 'wal.sidebar-width.' + side;
+ const minimum = left ? 160 : 280;
+ const maximum = () => Math.min(left ? 360 : 560, Math.floor(shell.clientWidth * (left ? 0.26 : 0.36)));
+ const direction = left ? 1 : -1;
+ let startX = 0;
+ let startWidth = 0;
+ function setWidth(width) {
+  // Clamp pointer and keyboard inputs to the same limits as the layout.
+  shell.style.setProperty('--' + side + '-width', Math.min(maximum(), Math.max(minimum, width)) + 'px');
+  updateWidthState();
+ }
+ function updateWidthState() {
+  // Report the actual grid width, including CSS constraints after resizing the window.
+  if (!handle.getClientRects().length) return;
+  handle.setAttribute('aria-valuemin', minimum);
+  handle.setAttribute('aria-valuemax', maximum());
+  handle.setAttribute('aria-valuenow', Math.round(panel.getBoundingClientRect().width));
+ }
+ function saveWidth() {
+  // Keep resizing usable if storage is unavailable.
+  try { localStorage.setItem(storageKey, shell.style.getPropertyValue('--' + side + '-width')); } catch {}
+ }
+ try {
+  const savedWidth = localStorage.getItem(storageKey);
+  if (/^\d+px$/.test(savedWidth ?? '')) shell.style.setProperty('--' + side + '-width', savedWidth);
+ } catch {}
+ handle.addEventListener('focus', updateWidthState);
+ handle.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  event.preventDefault();
+  handle.focus({preventScroll: true});
+  startX = event.clientX;
+  startWidth = panel.getBoundingClientRect().width;
+  handle.setPointerCapture(event.pointerId);
+  handle.dataset.dragging = '';
+ });
+ handle.addEventListener('pointermove', event => {
+  if (handle.hasPointerCapture(event.pointerId)) setWidth(Math.round(startWidth + (event.clientX - startX) * direction));
+ });
+ handle.addEventListener('lostpointercapture', () => {
+  delete handle.dataset.dragging;
+  if (shell.style.getPropertyValue('--' + side + '-width')) saveWidth();
+ });
+ handle.addEventListener('keydown', event => {
+  if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+  event.preventDefault();
+  const movement = event.key === 'ArrowLeft' ? -16 : 16;
+  setWidth(Math.round(panel.getBoundingClientRect().width + movement * direction));
+  saveWidth();
+ });
+}
+
+let savedTheme = 'indigo';
+let savedMode = 'light';
+try {
+ const stored = localStorage.getItem(appearanceKey);
+ if (stored?.startsWith('{')) {
+  const appearance = JSON.parse(stored);
+  savedTheme = appearance.theme;
+  savedMode = appearance.mode;
+  if (/^#[0-9a-f]{6}$/i.test(appearance.customTheme)) customTheme = appearance.customTheme;
+ } else {
+  savedTheme = stored;
+ }
+} catch {
+ el('themeStatus').textContent = '无法读取主题设置，已应用默认主题。';
+}
+applyAppearance(savedTheme);
+applyColorMode(savedMode);
+el('colorMode').onchange = event => {
+ applyColorMode(event.target.value);
+ saveAppearance();
+};
+el('accent').onchange = event => {
+ applyAppearance(event.target.value);
+ saveAppearance();
+};
+el('themePickerToggle').onclick = () => setThemePickerOpen(el('themePicker').hidden);
+el('customTheme').onchange = event => {
+ // 仅保存完整的六位 HEX 颜色。
+ const value = event.target.value.trim().replace(/^#/, '');
+ if (!/^[0-9a-f]{6}$/i.test(value)) {
+  el('themeColorError').textContent = '请输入六位 HEX 颜色，例如 #424FB4。';
+  event.target.setAttribute('aria-invalid', 'true');
+  return;
+ }
+ customTheme = '#' + value;
+ applyAppearance('custom');
+ saveAppearance();
+};
+for (const channel of themeChannels) {
+ channel.oninput = () => {
+  customTheme = '#' + themeChannels.map(input => Number(input.value).toString(16).padStart(2, '0')).join('');
+  applyAppearance('custom');
+ };
+ channel.onchange = saveAppearance;
+}
+let state = {current:null,projects:[]};
+try {
+ const saved = JSON.parse(localStorage.getItem(storageKey));
+ if (saved && Array.isArray(saved.projects) && saved.projects.every(p => typeof p.id === 'string' && typeof p.name === 'string' && typeof p.draft === 'string' && typeof p.task === 'string')) {
+  state = saved;
+  if (!state.projects.some(p => p.id === state.current)) state.current = state.projects[0]?.id || null;
+ }
+} catch { el('notice').textContent = '无法读取保存记录，请先创建项目。'; }
+function currentProject() {
+ // 获取当前项目，保证切换后的草稿与项目一致。
+ return state.projects.find(p => p.id === state.current);
+}
+function requireProject() {
+ // 所有创作入口都需要有效的项目归属。
+ const project=currentProject();
+ if(!project){el('notice').textContent='请先创建并打开项目。';showPage(true);setNewProjectOpen(true);}
+ return project;
+}
+function save() {
+ // 保存项目状态；失败时明确提示，避免误以为已保存。
+ try {localStorage.setItem(storageKey,JSON.stringify(state));window.scheduleCreativeSync?.();}
+ catch {el('notice').textContent='项目状态保存失败，请重试。';}
+}
+function render() {
+ // 用文本节点呈现项目名称和任务内容。
+ const project = currentProject();
+ const projectName = project?.name ?? '尚无项目';
+ window.updateCreativeAgentProject?.(project);
+ el('sidebarProjectName').textContent = projectName;
+ el('currentProjectName').title = projectName;
+ el('projectsNav').title = '项目管理 / ' + projectName;
+ el('projectsNav').setAttribute('aria-label', '项目管理 / ' + projectName);
+ el('resourceSettings').hidden=!project;
+ el('noProjectStorage').hidden=Boolean(project);
+ renderProjectList();
+ el('resourcePath').value=project && typeof project.resourcePath==='string'?project.resourcePath:'';
+ el('resourceStatus').textContent='';
+ el('noProject').hidden=Boolean(project);
+ if(!project){
+  el('currentProjectName').textContent='尚无项目';
+  el('novelList').replaceChildren();el('novelEditor').replaceChildren();
+  return;
+ }
+ renderNovel();
+ el('currentProjectName').textContent = project.name;
+ renderStorySource(project);
+ renderProjectStats();
+ el('legacyProjectDraft').hidden = !(project.draft ?? '').trim();
+ el('legacyProjectDraftText').textContent = project.draft;
+}
+const selectedProjects = new Set();
+
+function updateProjectActions() {
+ // 只允许删除未锁定的选中项目。
+ const selected = state.projects.filter(project => selectedProjects.has(project.id));
+ const hasUnlocked = selected.some(project => !project.locked);
+ el('projectSelection').textContent = '已选 ' + selected.length + ' 项';
+ el('lockProjects').disabled = !hasUnlocked;
+ el('deleteProjects').disabled = !hasUnlocked || selected.some(project => project.locked);
+ el('unlockProjects').disabled = !selected.some(project => project.locked);
+}
+
+function renderProjectList() {
+ // 筛选仅作用于批量管理视图。
+ const managing = !el('batchTools').hidden;
+ const filter = managing ? el('projectFilter').value : 'all';
+ const projects = state.projects.filter(project => {
+  if (filter === 'locked') return Boolean(project.locked);
+  if (filter === 'unlocked') return !project.locked;
+  if (filter === 'current') return project.id === state.current;
+  return true;
+ });
+ el('emptyProjectList').hidden = projects.length > 0;
+ el('emptyProjectList').textContent = state.projects.length ? '没有符合筛选条件的项目。' : '暂无项目。';
+ el('projectList').replaceChildren(...projects.map((project, index) => {
+  const row = document.createElement('div');
+  row.className = 'project-item';
+  const current = project.id === state.current;
+  row.classList.toggle('current', current);
+  const name = document.createElement(managing ? 'label' : 'span');
+  name.className = 'project-actions project-name';
+  if (managing) {
+   const checkbox = document.createElement('input');
+   checkbox.type = 'checkbox';
+   checkbox.checked = selectedProjects.has(project.id);
+   checkbox.onchange = () => {
+    if (checkbox.checked) selectedProjects.add(project.id);
+    else selectedProjects.delete(project.id);
+    updateProjectActions();
+   };
+   name.append(checkbox);
+  }
+  name.append(project.name);
+  row.append(name);
+  const actions = document.createElement('div');
+  actions.className = 'project-actions';
+  if (project.locked) actions.append(projectLabel('已锁定'));
+  if (project.finished) actions.append(projectLabel('已完结'));
+  if (current) actions.append(projectLabel('当前项目'));
+  if (!current && !managing) {
+   const button = document.createElement('button');
+   button.textContent = '打开项目';
+   button.onclick = () => switchProject(project.id);
+   actions.append(button);
+  }
+  if (!managing) actions.append(characterList.rowMenu(project, index + 1, [
+   {label: '重命名', run: item => openProjectRename(item, actions.querySelector('.list-control-menu-toggle'))}
+  ], null));
+  row.append(actions);
+  return row;
+ }));
+ updateProjectActions();
+}
+
+function openProjectRename(project, anchor) {
+ // Rename the project in place so linked chapters and tasks retain their identifiers.
+ const form = document.createElement('form');
+ form.className = 'novel-form';
+ form.innerHTML = '<label>项目名称<input name="projectName" maxlength="60" required></label>' +
+  '<div class="toolbar"><span class="muted" role="status"></span><button class="primary" type="submit">保存</button></div>';
+ const input = form.elements.projectName;
+ input.value = project.name;
+ const dialog = characterList.openDialog('重命名项目', form, anchor);
+ input.focus();
+ input.select();
+ input.oninput = () => input.setCustomValidity('');
+ form.onsubmit = event => {
+  event.preventDefault();
+  const name = input.value.trim();
+  if (!name) {
+   input.setCustomValidity('请输入项目名称。');
+   input.reportValidity();
+   return;
+  }
+  const current = state.projects.find(item => item.id === project.id);
+  if (!current) {
+   form.querySelector('[role="status"]').textContent = '项目已移除。';
+   return;
+  }
+  if (name !== current.name) {
+   try {
+    const projects = state.projects.map(item => item.id === current.id ? {...item, name} : item);
+    localStorage.setItem(storageKey, JSON.stringify({...state, projects}));
+   } catch {
+    form.querySelector('[role="status"]').textContent = '项目名称未保存，请重试。';
+    return;
+   }
+   current.name = name;
+   render();
+   window.scheduleCreativeSync?.();
+   el('projectFeedback').textContent = '项目已重命名。';
+  }
+  dialog.close();
+ };
+}
+
+function projectLabel(text) {
+ // 项目标记与顶栏使用同一状态样式。
+ const label = document.createElement('span');
+ label.className = 'status-label';
+ label.textContent = text;
+ return label;
+}
+
+function setBatchMode(enabled) {
+ // 退出管理时清除临时勾选与筛选。
+ selectedProjects.clear();
+ el('projectFilter').value = 'all';
+ el('batchTools').hidden = !enabled;
+
+ el('batchMode').setAttribute('aria-expanded', String(enabled));
+ el('projectFeedback').textContent = '';
+ renderProjectList();
+}
+
+function changeSelectedProjects(action) {
+ // 持久化后才替换页面状态，并为被删除的当前项目选定后继。
+ const selected = state.projects.filter(project => selectedProjects.has(project.id));
+ if (!selected.length) return;
+ const deleting = action === 'delete';
+ if (deleting && (selected.some(project => project.locked) ||
+     !confirm('删除选中的 ' + selected.length + ' 个项目及其浏览器内资料？此操作无法撤销。'))) return;
+ const projects = deleting
+  ? state.projects.filter(project => !selectedProjects.has(project.id))
+  : state.projects.map(project => selectedProjects.has(project.id) ? {...project, locked: action === 'lock'} : project);
+ const current = projects.some(project => project.id === state.current) ? state.current : projects[0]?.id ?? null;
+ const removedApiProjects = deleting
+  ? [...new Set([...(state.removedApiProjects ?? []), ...selected.map(project => project.id)])]
+  : state.removedApiProjects;
+ const next = {...state, projects, current, removedApiProjects};
+ try {
+  localStorage.setItem(storageKey, JSON.stringify(next));
+ } catch {
+  el('projectFeedback').textContent = '无法保存项目变更，请检查浏览器存储后重试。';
+  return;
+ }
+ if (state.current !== current) novelSelection = null;
+ state = next;
+ window.scheduleCreativeSync?.();
+ let feedback = '项目状态已保存。';
+ if (deleting) {
+  for (const project of selected) delete novelData[project.id];
+  try {
+   localStorage.setItem(novelKey, JSON.stringify(novelData));
+   feedback = '已删除 ' + selected.length + ' 个项目。';
+  } catch {
+   feedback = '项目已从列表删除，浏览器可能仍保留部分创作资料。';
+  }
+ }
+ selectedProjects.clear();
+ render();
+ showPage(true);
+ el('projectFeedback').textContent = feedback;
+}
+
+el('batchMode').onclick = () => setBatchMode(el('batchTools').hidden);
+el('projectFilter').onchange = () => {
+ selectedProjects.clear();
+ renderProjectList();
+};
+el('lockProjects').onclick = () => changeSelectedProjects('lock');
+el('unlockProjects').onclick = () => changeSelectedProjects('unlock');
+el('deleteProjects').onclick = () => changeSelectedProjects('delete');
+function chapterStatusLabel(chapter) {
+ // Distinguish review readiness from author completion.
+ if (isCompleteChapter(chapter)) return '已完成';
+ return chapter.completion === 'self_reviewed' && chapter.content?.trim() ? '自审完成' : '草稿';
+}
+
+function isCompleteChapter(chapter) {
+ // 只有作者标为完成且已有正文的章节计入统计。
+ return chapter.completion === 'complete' && typeof chapter.content === 'string' && Boolean(chapter.content.trim());
+}
+
+let progressLayoutFrame = 0;
+
+function scheduleProjectProgressLayout() {
+ // 合并同一轮中的预览、项目切换和窗口宽度变化。
+ cancelAnimationFrame(progressLayoutFrame);
+ progressLayoutFrame = requestAnimationFrame(() => {
+  equalizeProgressColumns(el('projectProgressCards'));
+  if (el('novelList').classList.contains('creative-card-list')) equalizeProgressColumns(el('novelList'));
+ });
+}
+
+function equalizeProgressColumns(cards) {
+ // 重置补齐高度，再量出两列内容本身所需的空间。
+ const columns = [...cards.children];
+ for (const column of columns) column.style.removeProperty('--progress-card-min-height');
+ const twoColumns = getComputedStyle(cards).getPropertyValue('--equalize-progress-columns').trim() === '1';
+ if (!cards.clientWidth) return;
+ if (cards.classList.contains('creative-card-list') && cards.dataset.twoColumns !== String(twoColumns)) {
+  const ordered = columns.flatMap(column => [...column.children]).sort((first, second) => first.style.order - second.style.order);
+  const groups = twoColumns ? columns.map((_, index) => ordered.filter((__, position) => position % 2 === index)) : [ordered, []];
+  groups.forEach((group, index) => {
+   const column = columns[index];
+   if (group.length !== column.children.length || group.some((card, position) => column.children[position] !== card)) {
+    column.append(...group);
+   }
+  });
+  cards.dataset.twoColumns = String(twoColumns);
+ }
+ if (!twoColumns) return;
+ const sizes = columns.map(column => {
+  const heights = [...column.children].map(card => card.getBoundingClientRect().height);
+  const gaps = Math.max(0, heights.length - 1) * parseFloat(getComputedStyle(column).rowGap);
+  const total = heights.reduce((sum, height) => sum + height, gaps);
+  return {column, heights, gaps, total};
+ }).sort((first, second) => first.total - second.total);
+ const [shorter, taller] = sizes;
+ if (!shorter.heights.length || taller.total - shorter.total < 0.1) return;
+
+ // 从最高卡片开始保留原高度，把剩余空间均分给其余卡片。
+ let remaining = taller.total - shorter.gaps;
+ let count = shorter.heights.length;
+ for (const height of shorter.heights.sort((first, second) => second - first)) {
+  if (height <= remaining / count) break;
+  remaining -= height;
+  count--;
+ }
+ if (count) shorter.column.style.setProperty('--progress-card-min-height', remaining / count + 'px');
+}
+
+function renderProjectStats() {
+ // 按当前项目的创作记录计数，兼容旧项目。
+ const data = novelProject();
+ const chapters = data?.prose ?? [];
+ const completedChapters = chapters.filter(isCompleteChapter).length;
+ const draftChapters = chapters.length - completedChapters;
+ const chapterProgress = [
+  completedChapters ? completedChapters + ' 章已完成' : '',
+  draftChapters ? draftChapters + ' 章草稿' : ''
+ ].filter(Boolean).join(' · ');
+ for (const cell of el('workspace').querySelectorAll('[data-count]')) {
+  const items = data?.[cell.dataset.count] ?? [];
+  cell.textContent = cell.dataset.count === 'prose' ? completedChapters
+   : cell.dataset.count === 'synopsis' ? Number(items.length > 0) : items.length;
+ }
+ for (const cell of el('workspace').querySelectorAll('[data-progress]')) {
+  const kind = cell.dataset.progress;
+  const item = kind === 'synopsis' ? data?.synopsis[0] : data?.[kind]?.at(-1);
+  const schema = creationSchemas[kind];
+  cell.textContent = kind === 'prose' && item ? chapterProgress : item ? '已有记录' : '待开始';
+  const preview = cell.parentElement.querySelector('.project-progress-preview');
+  const name = kind === 'prose' ? chapterDisplayTitle(item?.name) : typeof item?.name === 'string' ? item.name.trim() : '';
+  const summary = typeof item?.[schema.summary] === 'string' ? item[schema.summary].trim() : '';
+  preview.textContent = item ? [name || '未命名', summary].filter(Boolean).join(' · ') : schema.description;
+ }
+ scheduleProjectProgressLayout();
+}
+
+function showPage(projects) {
+ resetCreativeCardManagement();
+ for (const list of [characterList, chapterList, itemList]) {
+  if (!list.managing) continue;
+  list.managing = false;
+  list.selected.clear();
+  list.render();
+ }
+ // 切换工作台和项目管理视图。
+ if (!projects) {
+  setBatchMode(false);
+  renderProjectStats();
+ }
+ setNewProjectOpen(false);
+ setSettingsOpen(false);
+ el('pageLocation').textContent = projects ? '项目管理' : '项目状态';
+ el('sourcePage').hidden = true;
+ el('draftSchedulePanel').hidden = true;
+ el('draftScheduleNav').classList.remove('active');
+ el('projectRulesPage').hidden = true;
+ el('projectRulesNav').classList.remove('active');
+ creativePreviewRecord = null;
+ el('creationPage').hidden=true;
+ el('characterEditPage').hidden=true;
+ el('creativeCardEditPage').hidden = true;
+ el('randomPage').hidden=true;el('randomHistoryPage').hidden=true;el('randomDetailPage').hidden=true;el('randomNav').classList.remove('active');
+ for(const id of Object.values(creativeNavigation))el(id).classList.remove('active');
+ el('workspace').style.display=projects || !currentProject()?'none':'block';el('projects').style.display=projects?'block':'none';
+ el('noProject').hidden=projects || Boolean(currentProject());
+ el('workspaceNav').classList.toggle('active',!projects);el('projectsNav').classList.toggle('active',projects);
+}
+function switchProject(id) {
+ // 持久化项目选择并打开对应工作台。
+ if(!state.projects.some(project=>project.id===id))return;
+ state.current=id;novelSelection=null;save();render();showPage(false);
+ if (readerOnly) openCreativePage('prose');
+}
+function setNewProjectOpen(open) {
+ // 同步表单与开关状态，展开时聚焦项目名称。
+ el('newProject').hidden = !open;
+ el('showNewProject').setAttribute('aria-expanded', String(open));
+ if (open) el('projectName').focus();
+}
+el('showNewProject').onclick = () => setNewProjectOpen(el('newProject').hidden);
+el('startProject').onclick=()=>{showPage(true);setNewProjectOpen(true);};
+el('resourceForm').onsubmit=event=>{
+ // 每个项目独立配置绝对目录；实际存在性与写入权限由服务器验证。
+ event.preventDefault();const project=requireProject();if(!project)return;
+ const path=el('resourcePath').value.trim();
+ const absolute=/^[A-Za-z]:[\\/]/.test(path) || /^\\\\[^\\/]+[\\/][^\\/]+/.test(path);
+ const invalid=/[<>"|?*\x00-\x1f]/.test(path) || path.slice(2).includes(':') || path.split(/[\\/]/).some(part=>part==='.' || part==='..');
+ if(!absolute || invalid){el('resourceStatus').textContent='请输入 Windows 绝对目录，例如 D:\\Novels\\我的小说，或有效的网络共享目录。';return;}
+ project.resourcePath=path;
+ try {
+  localStorage.setItem(storageKey,JSON.stringify(state));window.scheduleCreativeSync?.();render();
+  el('resourceStatus').textContent='路径配置已保存，目录尚未由服务器验证。';
+ } catch {el('resourceStatus').textContent='路径未能保存到浏览器，请重试。';}
+};
+function renderStorySource(project) {
+ // 旧项目从空白、未锁定的来源开始。
+ const locked = project.storySource?.locked === true;
+ const source = el('storySource');
+ source.value = project.storySource?.text ?? '';
+ source.readOnly = locked;
+ el('lockSource').textContent = locked ? '解除锁定' : '锁定';
+ el('lockSource').setAttribute('aria-pressed', String(locked));
+ renderStorySourceStatus(project);
+}
+
+function renderStorySourceStatus(project) {
+ // 作者写下来源后，第一步即完成。
+ const hasSource = Boolean(project.storySource?.text?.trim());
+ const cards = el('projectProgressCards');
+ const sourceCard = el('openStorySource');
+ el('sourceProgress').textContent = hasSource ? '已完成' : '待填写';
+ el('sourceProgressPreview').textContent = hasSource ? project.storySource.text.trim() : '我想讲一个什么样的故事？';
+ sourceCard.dataset.completed = String(hasSource);
+ scheduleProjectProgressLayout();
+ const ordered = [...cards.querySelectorAll('.project-progress-card')];
+ const expectedIndex = hasSource ? ordered.length - 1 : 0;
+ if (ordered[expectedIndex] === sourceCard) return;
+ const remaining = ordered.filter(card => card !== sourceCard);
+ if (hasSource) remaining.push(sourceCard);
+ else remaining.unshift(sourceCard);
+ const middle = Math.ceil(remaining.length / 2);
+ cards.children[0].append(...remaining.slice(0, middle));
+ cards.children[1].append(...remaining.slice(middle));
+ el('sourceStatus').textContent = hasSource ? '已填写项目来源' : '先写下你想讲的故事';
+}
+
+function saveStorySource(project, source) {
+ // 写入成功后才切换锁定状态，保存失败时保留编辑框中的内容。
+ const projects = state.projects.map(item => item.id === project.id ? {...item, storySource: source} : item);
+ try {
+  localStorage.setItem(storageKey, JSON.stringify({...state, projects}));
+ } catch {
+  el('sourceStatus').textContent = '保存失败，请检查浏览器存储后重试。';
+  return false;
+ }
+ project.storySource = source;
+ window.scheduleCreativeSync?.();
+ return true;
+}
+
+el('storySource').oninput = event => {
+ const project = currentProject();
+ if (!project || project.storySource?.locked === true) return;
+ if (saveStorySource(project, {text: event.target.value, locked: false})) {
+  renderStorySourceStatus(project);
+ }
+};
+el('lockSource').onclick = () => {
+ const project = currentProject();
+ if (!project) return;
+ const locked = project.storySource?.locked === true;
+ const text = locked ? project.storySource.text : el('storySource').value;
+ if (saveStorySource(project, {text, locked: !locked})) renderStorySource(project);
+};
+
+el('openStorySource').onclick = () => {
+ // Open the source editor from the first progress step.
+ const project = requireProject();
+ if (!project) return;
+ showPage(false);
+ renderStorySource(project);
+ el('workspace').style.display = 'none';
+ el('sourcePage').hidden = false;
+ el('pageLocation').textContent = '项目状态 / 项目来源';
+ el('backToProjectStatus').focus({preventScroll: true});
+};
+el('backToProjectStatus').onclick = () => {
+ showPage(false);
+ el('openStorySource').focus({preventScroll: true});
+};
+el('draftScheduleNav').onclick = () => {
+ // Open the schedule for the selected project.
+ if (!requireProject()) return;
+ showPage(false);
+ el('workspace').style.display = 'none';
+ el('workspaceNav').classList.remove('active');
+ el('draftScheduleNav').classList.add('active');
+ el('draftSchedulePanel').hidden = false;
+ el('pageLocation').textContent = '任务中心';
+ window.renderProjectTasks?.();
+ window.loadDraftSchedules?.();
+};
+el('projectRulesNav').onclick = () => {
+ // 只打开当前项目的规则，切换项目时重新载入各自的内容。
+ const project = requireProject();
+ if (!project) return;
+ showPage(false);
+ el('workspace').style.display = 'none';
+ el('workspaceNav').classList.remove('active');
+ el('projectRulesNav').classList.add('active');
+ el('projectRulesPage').hidden = false;
+ el('pageLocation').textContent = '项目约束';
+ const form = el('projectRulesForm');
+ form.elements.rules.value = project.agentRules ?? '';
+ form.elements.style.value = project.workDesign?.style ?? '';
+ form.elements.chapterWords.value = project.workDesign?.chapterWords ?? 4000;
+ form.elements.sectionWords.value = project.workDesign?.sectionWords ?? 1800;
+ updateChapterSectionEstimate();
+ window.loadProjectNotes?.();
+ window.loadProjectBook?.();
+ el('projectRulesStatus').textContent = '';
+};
+el('projectRulesForm').onsubmit = event => {
+ // 先保存到当前项目，再交给现有的项目同步流程。
+ event.preventDefault();
+ const project = currentProject();
+ if (!project) return;
+ const {rules, style, chapterWords, sectionWords} = event.currentTarget.elements;
+ const agentRules = rules.value;
+ const workDesign = {style: style.value, chapterWords: chapterWords.valueAsNumber, sectionWords: sectionWords.valueAsNumber};
+ try {
+  const projects = state.projects.map(item => item.id === project.id ? {...item, agentRules, workDesign} : item);
+  localStorage.setItem(storageKey, JSON.stringify({...state, projects}));
+ } catch {
+  el('projectRulesStatus').textContent = '保存失败，当前编辑已保留。';
+  return;
+ }
+ project.agentRules = agentRules;
+ project.workDesign = workDesign;
+ el('projectRulesStatus').textContent = '已保存到当前项目。';
+ window.scheduleCreativeSync?.();
+ window.queueAgentRefresh?.();
+};
+function updateChapterSectionEstimate() {
+ // Preview the same section count used in the agent's project instructions.
+ const {chapterWords, sectionWords} = el('projectRulesForm').elements;
+ const count = Math.ceil(chapterWords.valueAsNumber / sectionWords.valueAsNumber);
+ el('chapterSectionEstimate').textContent = Number.isFinite(count) ? `建议分 ${count} 节` : '';
+}
+el('projectRulesForm').oninput = () => {
+ el('projectRulesStatus').textContent = '';
+ updateChapterSectionEstimate();
+};
+el('workspaceNav').onclick=()=>showPage(false);
+el('projectsNav').onclick=()=>showPage(true);
+const assistantSettingsMenu = el('assistantSettingsMenu');
+const assistantSettingsNav = el('assistantSettingsNav');
+const assistantSettingsButtons = [...assistantSettingsMenu.querySelectorAll('[data-settings]')];
+const settingsButtons = [...el('settingsMenu').querySelectorAll('[data-settings]'), ...assistantSettingsButtons];
+let activeAssistantSettings = assistantSettingsButtons[0];
+let activeSettings = settingsButtons[0];
+let previousPageLocation = '';
+
+function selectSettings(button) {
+ // 同步当前设置条目、侧栏选中态和状态栏。
+ activeSettings = button;
+ const assistant = assistantSettingsButtons.includes(button);
+ assistantSettingsMenu.hidden = !assistant;
+ assistantSettingsNav.classList.toggle('active', assistant);
+ if (assistant) {
+  activeAssistantSettings = button;
+  assistantSettingsNav.setAttribute('aria-current', 'page');
+ } else {
+  assistantSettingsNav.removeAttribute('aria-current');
+ }
+ for (const entry of settingsButtons) {
+  const selected = entry === button;
+  el(entry.dataset.settings).hidden = !selected;
+  entry.classList.toggle('active', selected);
+  if (selected) entry.setAttribute('aria-current', 'page');
+  else entry.removeAttribute('aria-current');
+ }
+ el('settingsHeading').textContent = assistant ? '助手设置' : button.textContent;
+ el('pageLocation').textContent = '设置 / ' + button.textContent;
+ if (button.dataset.settings === 'agentRulesPanel') window.loadAgentRules?.();
+ if (button.dataset.settings === 'writingSkillsPanel') window.loadWritingSkills?.();
+ if (button.dataset.settings === 'fanqieLoginPanel') window.checkFanqieSession?.();
+ if (button.dataset.settings === 'serviceStatusPanel') window.loadWorkspaceService?.();
+}
+
+function setSettingsOpen(open) {
+ // 设置临时覆盖工作区，保留原页面的表单和选中状态。
+ if (open === !el('settings').hidden) return;
+ if (open) {
+  previousPageLocation = el('pageLocation').textContent;
+  selectSettings(activeSettings);
+ } else {
+  el('pageLocation').textContent = previousPageLocation;
+ }
+ el('sidebar').closest('.shell').classList.toggle('settings-open', open);
+ el('mainNav').hidden = open;
+ el('settingsMenu').hidden = !open;
+ el('settings').hidden = !open;
+ el('settingsNav').classList.toggle('active', open);
+ el('settingsNav').setAttribute('aria-expanded', String(open));
+}
+
+for (const button of settingsButtons) button.onclick = () => selectSettings(button);
+assistantSettingsNav.onclick = () => selectSettings(activeAssistantSettings);
+el('settingsNav').onclick = () => setSettingsOpen(el('settings').hidden);
+el('newProject').onsubmit=event=>{
+ // 创建项目时使用独立标识，避免同名项目覆盖草稿。
+ event.preventDefault();const name=el('projectName').value.trim();if(!name)return;
+ const id=crypto.randomUUID();state.projects.push({id,name,draft:'',task:''});el('projectName').value='';switchProject(id);
+};
+const creativeCardKinds = new Set(['story', 'setting', 'network']);
+let managingCreativeCards = false;
+const selectedCreativeCards = new Set();
+
+function resetCreativeCardManagement() {
+ // Management selection belongs to the currently visible collection.
+ managingCreativeCards = false;
+ selectedCreativeCards.clear();
+}
+
+function updateCreativeCardManagement() {
+ // Keep actions and selected count in sync without replacing the focused checkbox.
+ const items = novelProject()[novelTab];
+ el('manageCreativeCards').hidden = managingCreativeCards || !items.length ||
+  !(creativeCardKinds.has(novelTab) || novelTab === 'synopsis');
+ for (const id of ['selectAllCreativeCards', 'deleteCreativeCards', 'exitCreativeCardManagement']) {
+  el(id).hidden = !managingCreativeCards;
+ }
+ el('selectAllCreativeCards').textContent = items.length && items.every(item => selectedCreativeCards.has(item.id)) ? '取消全选' : '全选';
+ el('selectAllCreativeCards').disabled = !items.length;
+ el('deleteCreativeCards').disabled = !selectedCreativeCards.size;
+ el('deleteCreativeCards').textContent = selectedCreativeCards.size ? '删除（' + selectedCreativeCards.size + '）' : '删除';
+}
+
+el('manageCreativeCards').onclick = () => {
+ managingCreativeCards = true;
+ renderNovel();
+ el('selectAllCreativeCards').focus();
+};
+el('exitCreativeCardManagement').onclick = () => {
+ resetCreativeCardManagement();
+ renderNovel();
+ (el('manageCreativeCards').hidden ? el('creationTitle') : el('manageCreativeCards')).focus();
+};
+el('selectAllCreativeCards').onclick = () => {
+ const items = novelProject()[novelTab];
+ const allSelected = items.every(item => selectedCreativeCards.has(item.id));
+ selectedCreativeCards.clear();
+ if (!allSelected) for (const item of items) selectedCreativeCards.add(item.id);
+ for (const checkbox of el('novelList').querySelectorAll('input[type="checkbox"]')) checkbox.checked = !allSelected;
+ updateCreativeCardManagement();
+};
+
+el('deleteCreativeCards').onclick = () => {
+ // Confirm before writing, and protect references to any selected story line.
+ const current = currentProject();
+ const project = novelProject();
+ const kind = novelTab;
+ const ids = selectedCreativeCards;
+ const selected = project[kind].filter(item => ids.has(item.id));
+ if (!managingCreativeCards || !selected.length) return;
+ if (kind === 'story' && (
+  project.network.some(item => ids.has(item.from) || ids.has(item.to)) ||
+  project.prose.some(item => ids.has(item.storyLine)) ||
+  Object.values(project.characterRecords ?? {}).some(records =>
+   ['importance', 'sceneState'].some(type => records?.[type]?.some(row => ids.has(row.line))))
+ )) {
+  el('novelStatus').textContent = '选中的故事线仍被关系、章节或人物记录引用。请先解除关联。';
+  return;
+ }
+ if (kind === 'setting' && project.items.some(item => ids.has(item.origin))) {
+  el('novelStatus').textContent = '物品档案仍引用选中的设定，请先解除关联。';
+  return;
+ }
+ if (!confirm('删除选中的 ' + selected.length + ' 张卡片？此操作无法撤销。')) return;
+ const next = {...project, [kind]: project[kind].filter(item => !ids.has(item.id))};
+ try {
+  localStorage.setItem(novelKey, JSON.stringify({...novelData, [current.id]: next}));
+ } catch {
+  el('novelStatus').textContent = '无法保存删除操作，请重试。';
+  return;
+ }
+ novelData[current.id] = next;
+ selectedCreativeCards.clear();
+ novelSelection = null;
+ renderNovel();
+ renderProjectStats();
+ window.scheduleCreativeSync?.();
+ el('novelStatus').textContent = '已删除 ' + selected.length + ' 张卡片。';
+ el('exitCreativeCardManagement').focus();
+};
+let novelTab = 'characters';
+let novelSelection = null;
+let creativePreviewRecord = null;
+const novelKey = readerOnly ? 'wal.reader.novel.v1' : 'wal.ui-prototype.novel.v1';
+let novelData = {};
+function normalizeChapterBreaks(content) {
+ // Keep one blank line between paragraphs, including in previously saved text.
+ return typeof content === 'string'
+  ? content.replace(/(?:\\r\\n|\\n){2,}/g, '\n\n').replace(/\r\n?/g, '\n')
+   .replace(/\n(?:[^\S\n]*\n)+/g, '\n\n')
+  : content;
+}
+try {
+ const stored = JSON.parse(localStorage.getItem(novelKey));
+ if (stored && typeof stored === 'object' && !Array.isArray(stored)) {
+  novelData = stored;
+  let updated = false;
+  for (const project of Object.values(novelData)) {
+   for (const chapter of Array.isArray(project?.prose) ? project.prose : []) {
+    if (!chapter || typeof chapter.content !== 'string') continue;
+    const text = normalizeChapterBreaks(chapter.content);
+    if (text === chapter.content) continue;
+    chapter.content = text;
+    updated = true;
+   }
+  }
+  if (updated) localStorage.setItem(novelKey, JSON.stringify(novelData));
+ }
+} catch {el('novelStatus').textContent='无法读取或保存小说资料，请检查浏览器存储。';}
+function novelProject() {
+ // 为每个项目维护独立的人物和故事节点，兼容现有项目数据。
+ const project=currentProject();
+ if(!project)return null;
+ const id = project.id;
+ if(!Object.hasOwn(novelData,id) || !novelData[id] || !Array.isArray(novelData[id].characters) || !Array.isArray(novelData[id].story)) {
+  Object.defineProperty(novelData,id,{value:{characters:[],story:[]},writable:true,enumerable:true,configurable:true});
+ }
+ for(const key of Object.keys(creationSchemas))if(!Array.isArray(novelData[id][key]))novelData[id][key]=[];
+ return novelData[id];
+}
+function saveNovel() {
+ // 小说资料独立保存，失败时明确提示用户备份。
+ try {localStorage.setItem(novelKey,JSON.stringify(novelData));window.scheduleCreativeSync?.();el('novelStatus').textContent='已保存到当前项目 · 当前浏览器'; return true;}
+ catch {el('novelStatus').textContent='保存失败，请复制内容备份。'; return false;}
+}
+const creativeNameOrder = new Intl.Collator('zh-CN', {numeric: true});
+
+const characterImportance = new Map([
+ ['', '未分级'],
+ ['core', '核心'],
+ ['major', '重要'],
+ ['minor', '一般']
+]);
+
+const characterRecordSearch = el('characterRecordSearch').content.firstElementChild;
+
+function characterRecordMatches(item) {
+ // Keep event, story and state filters tied to the same recorded narrative scope.
+ const {recordQuery, storyLine, event, recordState, participation} = characterRecordSearch.elements;
+ const query = recordQuery.value.trim().toLocaleLowerCase();
+ const line = storyLine.value;
+ const scope = event.value.trim().toLocaleLowerCase();
+ const state = recordState.value;
+ if (!query && !line && !scope && !state) return true;
+ const project = novelProject();
+ const records = project.characterRecords?.[item.id] ?? {};
+ const rows = Object.values(records).flatMap(value => Array.isArray(value) ? value : []);
+ const states = records.sceneState ?? [];
+ const chapterFor = row => project.prose.find(entry => entry.id === row.scene);
+ const linesFor = row => [row.line, row.node, chapterFor(row)?.storyLine].filter(Boolean);
+ const labelsFor = row => [
+  chapterFor(row)?.name,
+  project.characters.find(entry => entry.id === row.target)?.name,
+  ...linesFor(row).map(id => project.story.find(entry => entry.id === id)?.name)
+ ];
+ const includes = (value, term) => typeof value === 'string' && value.toLocaleLowerCase().includes(term);
+ const inLine = row => !line || linesFor(row).includes(line);
+ const inEvent = row => !scope || [row.name, row.event, ...labelsFor(row)].some(value => includes(value, scope));
+ const keywordMatches = row => !query || [
+  ...Object.entries(row).filter(([key]) => !['id', 'scene', 'line', 'node', 'target'].includes(key)).map(([, value]) => value),
+  ...labelsFor(row)
+ ].some(value => includes(value, query));
+ const lineRows = rows.filter(inLine);
+ if (line && !lineRows.length) return false;
+ const scopedRows = lineRows.filter(inEvent);
+ const unassigned = Boolean(scope && participation.value === 'unassigned');
+ if (scope && (unassigned ? scopedRows.length > 0 : scopedRows.length === 0)) return false;
+ const candidates = unassigned ? lineRows : scopedRows;
+ if (query && !candidates.some(keywordMatches)) return false;
+ if (!state) return true;
+ const sceneKeys = new Set(candidates.flatMap(row => [row.scene, row.name].filter(Boolean)));
+ return states.some(row => inLine(row) && row.state?.trim() === state &&
+  (unassigned || inEvent(row) || [row.scene, row.name].some(key => key && sceneKeys.has(key))));
+}
+
+function updateCharacterRecordFilters(project, reset) {
+ // Populate both selectors from the active project's records and story lines.
+ const {recordQuery, storyLine, event, recordState, participation} = characterRecordSearch.elements;
+ const states = new Set(Object.values(project.characterRecords ?? {}).flatMap(records =>
+  (records.sceneState ?? []).map(row => row.state?.trim()).filter(Boolean)));
+ const previousState = recordState.value;
+ const previousLine = storyLine.value;
+ recordState.replaceChildren(new Option('全部状态', ''));
+ for (const state of [...states].sort(creativeNameOrder.compare)) recordState.add(new Option(state, state));
+ storyLine.replaceChildren(new Option('全部故事线', ''));
+ for (const line of project.story) storyLine.add(new Option(line.name || '未命名故事线', line.id));
+ recordState.value = !reset && states.has(previousState) ? previousState : '';
+ storyLine.value = !reset && project.story.some(line => line.id === previousLine) ? previousLine : '';
+ if (reset) {
+  recordQuery.value = '';
+  event.value = '';
+  participation.value = '';
+ }
+ participation.disabled = !event.value.trim();
+}
+
+function refreshCharacterRecordSearch() {
+ // Recompute the visible rows without changing records or other list filters.
+ const {event, participation} = characterRecordSearch.elements;
+ participation.disabled = !event.value.trim();
+ if (participation.disabled) participation.value = '';
+ characterList.page = 0;
+ characterList.render();
+}
+
+let characterListProjectId;
+const characterList = new WorkspaceList(el('characterList'), {
+ label: '人物名单',
+ pageSize: 15,
+ emptyText: '尚未创建人物。',
+ key: item => item.id,
+ match: characterRecordMatches,
+ filterPanel: characterRecordSearch,
+ hasExtraFilter: () => {
+  const {recordQuery, storyLine, event, recordState, participation} = characterRecordSearch.elements;
+  return [recordQuery, storyLine, event, recordState, participation].some(field => field.value.trim());
+ },
+ search: {
+  label: '搜索姓名或身份',
+  match: (item, query) => [item.name, item.role].some(value =>
+   typeof value === 'string' && value.toLocaleLowerCase().includes(query))
+ },
+ columns: [
+  {label: '姓名', width: '40%', value: item => item.name || '未命名', run: item => {
+   novelSelection = item.id;
+   openCharacterEditor();
+  }},
+  {label: '身份', value: item => item.role || '未填写身份'},
+  {label: '重要程度', width: '7rem', render: item => {
+   const badge = document.createElement('span');
+   badge.className = 'badge';
+   if (item.importance === 'core') badge.dataset.state = 'ready';
+   badge.textContent = characterImportance.get(item.importance) ?? characterImportance.get('');
+   return badge;
+  }}
+ ],
+ filters: [
+  {label: '全部重要程度'},
+  ...Array.from(characterImportance, ([value, label]) => ({
+   label,
+   match: item => (characterImportance.has(item.importance) ? item.importance : '') === value
+  }))
+ ],
+ sorts: [
+  {label: '创建顺序'},
+  {label: '按姓名', compare: (first, second) => creativeNameOrder.compare(first.name || '', second.name || '')}
+ ],
+ actions: [{label: '新建人物', icon: 'add', run: addNovelItem}],
+ onDelete: deleteCharacterItems,
+ onError: () => {el('novelStatus').textContent = '无法保存删除操作，请重试。';}
+});
+
+characterRecordSearch.oninput = refreshCharacterRecordSearch;
+characterRecordSearch.onreset = event => {
+ event.preventDefault();
+ for (const input of characterRecordSearch.elements) {
+  if (input.tagName === 'INPUT' || input.tagName === 'SELECT') input.value = '';
+ }
+ characterList.filter = 0;
+ characterRecordSearch.parentElement?.querySelectorAll('[data-filter-choice]').forEach((button, index) => {
+  button.setAttribute('aria-pressed', String(index === 0));
+ });
+ refreshCharacterRecordSearch();
+};
+characterRecordSearch.onsubmit = event => event.preventDefault();
+
+let chapterInformationOpen = false;
+
+function chapterDisplayTitle(name) {
+ // 兼容旧标题中的章号，阅读页与列表只显示章名。
+ if (typeof name !== 'string') return '';
+ return name.trim().replace(/^(?:第\s*[0-9０-９〇零一二三四五六七八九十百千万两]+\s*[章回节]|[0-9０-９]+\s*[章回节]|chapter\s*[0-9０-９]+(?=\s|[:：、.．·—-]|$))[\s:：、.．·—-]*/i, '').trim();
+}
+
+function updateChapterWordCount(content) {
+ // 统计正文中的文字和数字，略过标点及空白。
+ const count = content.match(/[\p{L}\p{N}]/gu)?.length ?? 0;
+ el('chapterWordCount').textContent = count.toLocaleString('zh-CN') + ' 字';
+}
+
+function updateChapterPreview(chapter) {
+ // 保留正文的换行，展开信息后使用已有编辑表单。
+ const preview = el('chapterPreview');
+ const actions = el('chapterPreviewActions');
+ const toggle = el('toggleChapterInformation');
+ const content = normalizeChapterBreaks(chapter?.content) ?? '';
+ el('chapterWordCount').hidden = !chapter;
+ if (chapter) updateChapterWordCount(content);
+ actions.hidden = !chapter;
+ preview.hidden = !chapter || chapterInformationOpen;
+ toggle.setAttribute('aria-expanded', String(chapterInformationOpen));
+ toggle.dataset.active = String(chapterInformationOpen);
+ toggle.title = chapterInformationOpen ? '收起信息' : '展开信息';
+ toggle.setAttribute('aria-label', toggle.title);
+ el('copyChapterText').disabled = !content.trim();
+ el('chapterPreviewBody').textContent = content.trim() ? content : '暂无正文。';
+ updateChapterPager(preview.hidden ? null : chapter);
+}
+
+function updateChapterPager(chapter) {
+ // Read through the canonical chapter order regardless of the table's current filters.
+ const chapters = chapter && !creativePreviewRecord
+  ? [...novelProject().prose].sort(compareChapterOrder) : [];
+ const index = chapters.findIndex(item => item.id === chapter?.id);
+ const readerBar = el('chapterReaderBar');
+ const newChapter = Boolean(chapter && readerBar.dataset.chapterId !== chapter.id);
+ readerBar.dataset.chapterId = chapter?.id ?? '';
+ if (!chapter) setChapterReader(false);
+ else el('chapterReaderTitle').textContent = chapterDisplayTitle(chapter.name);
+ if (readerOnly && newChapter && index >= 0) setChapterReader(true);
+ el('chapterPager').hidden = index < 0;
+ window.setChapterFeedbackTarget?.(index < 0 ? null : chapter);
+ for (const [id, offset, label] of [['previousChapter', -1, '上一章'], ['nextChapter', 1, '下一章']]) {
+  const button = el(id);
+  const neighbor = index >= 0 ? chapters[index + offset] : null;
+  button.disabled = !neighbor;
+  button.title = neighbor ? label + ' · ' + (chapterDisplayTitle(neighbor.name) || '未命名') : label;
+  button.onclick = neighbor ? () => {
+   const listScroll = creativeCardScrollTop;
+   openCreativePage('prose', {itemId: neighbor.id});
+   el('creativeCardEditBody').scrollTop = 0;
+   creativeCardScrollTop = listScroll;
+  } : null;
+ }
+}
+
+function setChapterReader(open) {
+ // Keep the same article and feedback form when switching reading layouts.
+ const body = el('creativeCardEditBody');
+ if (body.classList.contains('reader-fullscreen') === open) return;
+ body.classList.toggle('reader-fullscreen', open);
+ el('chapterReaderBar').hidden = !open;
+ if (open) body.scrollTop = 0;
+ const focus = el(open ? 'closeChapterReader' : 'openChapterReader');
+ if (focus.getClientRects().length) focus.focus({preventScroll: true});
+}
+el('openChapterReader').onclick = () => setChapterReader(true);
+el('closeChapterReader').onclick = () => {
+ setChapterReader(false);
+ if (readerOnly) openCreativePage('prose');
+};
+document.addEventListener('keydown', event => {
+ if (event.key === 'Escape') setChapterReader(false);
+});
+
+for (const [controlId, property] of [['chapterReaderFont', 'font'], ['chapterReaderSize', 'size']]) {
+ const control = el(controlId);
+ const key = 'wal.reader.' + property;
+ try {
+  const saved = localStorage.getItem(key);
+  if ([...control.options].some(option => option.value === saved)) control.value = saved;
+ } catch {}
+ const apply = () => {
+  el('chapterPreview').dataset[property] = control.value;
+  try { localStorage.setItem(key, control.value); } catch {}
+ };
+ control.addEventListener('change', apply);
+ apply();
+}
+
+el('toggleChapterInformation').onclick = () => {
+ chapterInformationOpen = !chapterInformationOpen;
+ renderNovel();
+};
+el('copyChapterText').onclick = () => {
+ const chapter = selectedCreativeEntry();
+ if (novelTab !== 'prose' || typeof chapter?.content !== 'string' || !chapter.content.trim()) return;
+ copyWorkspaceText(normalizeChapterBreaks(chapter.content), el('chapterCopyStatus'), '已复制正文', '无法复制，请选中正文后手动复制。');
+};
+
+function chapterVolume(item) {
+ // 旧章节未设置卷名时归入同一个未分卷组。
+ return typeof item.volume === 'string' ? item.volume.trim() : '';
+}
+
+function hasChapterNumberConflict(item) {
+ // Recognize old zero-padded or full-width numbers while preserving stored chapter data.
+ const numberKey = entry => String(entry.chapter ?? '').normalize('NFKC').trim().replace(/^0+/, '');
+ const volumeKey = entry => chapterVolume(entry).normalize('NFKC');
+ const number = numberKey(item);
+ return /^[1-9][0-9]*$/.test(number) && novelProject().prose.some(entry =>
+  entry.id !== item.id && volumeKey(entry) === volumeKey(item) && numberKey(entry) === number);
+}
+
+function compareChapterVolumes(first, second) {
+ // 已分卷的内容排在未分卷之前，同一卷内另按章号排列。
+ return Number(!first) - Number(!second) || creativeNameOrder.compare(first, second);
+}
+
+function compareChapterNumbers(first, second, descending = false) {
+ // 未编号章节在两种排序中都放在该卷末尾。
+ const direction = descending ? -1 : 1;
+ return Number(!first.chapter) - Number(!second.chapter) ||
+  direction * creativeNameOrder.compare(first.chapter ?? '', second.chapter ?? '');
+}
+
+function compareChapterOrder(first, second) {
+ // Share ascending volume and chapter order with the chapter list.
+ return compareChapterVolumes(chapterVolume(first), chapterVolume(second)) || compareChapterNumbers(first, second);
+}
+
+const itemDecimalScale = 1000000n;
+
+function parseItemDecimal(value) {
+ // Convert a decimal to millionths so exchange rounding stays exact.
+ if (!/^[0-9]{1,12}(?:\.[0-9]{1,6})?$/.test(String(value ?? ''))) return null;
+ const [whole, fraction = ''] = String(value).split('.');
+ return BigInt(whole) * itemDecimalScale + BigInt(fraction.padEnd(6, '0'));
+}
+
+function displayItemDecimal(value, digits) {
+ // Keep the exact precision and remove only insignificant trailing zeros.
+ const scale = 10n ** BigInt(digits);
+ const fraction = String(value % scale).padStart(digits, '0').replace(/0+$/, '');
+ return String(value / scale) + (fraction ? '.' + fraction : '');
+}
+
+function comparableItemEffects(first, second) {
+ // Compare uniquely identified attributes with matching units and conditions.
+ const rows = item => String(item.effects ?? '').split(/\r?\n/).map(line =>
+  line.split(/[｜|]/).map(part => part.trim())).filter(parts => parts.length >= 3 && parts[0] && parts[1] && parts[2]);
+ const key = ([name, , unit, condition = '']) => JSON.stringify([name, unit, condition].map(part => part.normalize('NFKC')));
+ const left = rows(first);
+ const right = rows(second);
+ return left.flatMap(entry => {
+  const matches = right.filter(other => key(other) === key(entry));
+  if (matches.length !== 1 || left.filter(other => key(other) === key(entry)).length !== 1) return [];
+  const [name, value, unit, condition] = entry;
+  return [`${name} · ${value} / ${matches[0][1]} ${unit}${condition ? ' · ' + condition : ''}`];
+ });
+}
+
+function openItemExchange() {
+ // Preview the value conversion and compatible effects for two saved items.
+ const items = novelProject()?.items ?? [];
+ const form = document.createElement('form');
+ form.className = 'novel-form';
+ form.innerHTML = `
+  <label>投入物品<select name="from" required></select></label>
+  <label>投入数量<input name="quantity" inputmode="decimal" value="1" required></label>
+  <label>目标物品<select name="to" required></select></label>
+  <output name="result" aria-live="polite" class="result"></output>
+  <ul name="comparison"></ul>
+ `;
+ const {from, to, quantity, result} = form.elements;
+ const comparison = form.querySelector('ul');
+ for (const select of [from, to]) {
+  for (const item of items) select.append(new Option([item.name, item.grade, item.unit].filter(Boolean).join(' · '), item.id));
+ }
+ to.selectedIndex = 1;
+ function preview() {
+  // Show the smallest valid trade and never infer an unset price.
+  comparison.replaceChildren();
+  const input = items.find(item => item.id === from.value);
+  const target = items.find(item => item.id === to.value);
+  if (!input || !target || input === target) {
+   result.textContent = '请选择两种不同的物品。';
+   return;
+  }
+  for (const text of comparableItemEffects(input, target)) {
+   const row = document.createElement('li');
+   row.textContent = text;
+   comparison.append(row);
+  }
+  const take = parseItemDecimal(quantity.value);
+  const sourceValue = parseItemDecimal(input.value);
+  const targetValue = parseItemDecimal(target.value);
+  const quantum = parseItemDecimal(target.quantum || '1');
+  if (!take || !sourceValue || !targetValue || !quantum || !input.unit?.trim() || !target.unit?.trim()) {
+   result.textContent = '兑换需要正数数量和单位价值，两种物品都要有计量单位。';
+   return;
+  }
+  const offered = take * sourceValue;
+  const cost = targetValue * quantum;
+  const portions = offered / cost;
+  result.textContent = `可兑换 ${displayItemDecimal(portions * quantum, 6)} ${target.unit}，剩余价值 ${displayItemDecimal(offered % cost, 12)} 点。`;
+  if (input.notes || target.notes) result.textContent += ' 请核对物品的限制与代价。';
+ }
+ form.oninput = preview;
+ form.onsubmit = event => event.preventDefault();
+ preview();
+ itemList.openDialog('兑换与对比', form, el('openItemExchange'));
+}
+
+let itemListProjectId;
+const itemList = new WorkspaceList(el('itemList'), {
+ label: '物品档案',
+ key: item => item.id,
+ pageSize: 15,
+ showEmptyHeader: true,
+ search: {label: '搜索物品、品级或作用', match: (item, query) =>
+  [item.name, item.category, item.grade, item.effects, item.holder].some(value => value?.toLocaleLowerCase().includes(query))},
+ columns: [
+  {label: '物品', value: item => item.name, run: item => {
+   novelSelection = item.id;
+   openCreativeCardEditor();
+  }},
+  {label: '分类', value: item => item.category || '—'},
+  {label: '品级', value: item => item.grade || '—'},
+  {label: '单位价值', value: item => item.value && item.unit ? `${item.value} 点 / ${item.unit}` : '未定价'},
+  {label: '作用与数值', value: item => String(item.effects ?? '').split(/\r?\n/)[0] || '—'},
+  {label: '当前去向', value: item => item.holder || '—'}
+ ],
+ actions: [
+  {id: 'openItemExchange', label: '兑换与对比', disabled: () => (novelData[currentProject()?.id]?.items?.length ?? 0) < 2, run: openItemExchange},
+  {label: '新建物品', icon: 'add', run: addNovelItem}
+ ],
+ onDelete: rows => {
+  const project = novelProject();
+  const ids = new Set(rows.map(item => item.id));
+  const previous = project.items;
+  project.items = previous.filter(item => !ids.has(item.id));
+  if (saveNovel()) return ids;
+  project.items = previous;
+  return [];
+ }
+});
+
+let chapterListProjectId;
+const chapterList = new WorkspaceList(el('chapterList'), {
+ label: '章节列表',
+ pageSize: 15,
+ emptyText: '尚未创建章节。',
+ key: item => item.id,
+ search: {
+  label: '搜索卷名或章节',
+  match: (item, query) => [chapterVolume(item), item.chapter, item.name].some(value =>
+   typeof value === 'string' && value.toLocaleLowerCase().includes(query))
+ },
+ columns: [
+  {label: '卷', width: '26%', value: item => chapterVolume(item) || '未分卷'},
+  {label: '章号', width: '8rem', value: item => item.chapter
+   ? '第 ' + item.chapter + ' 章' + (hasChapterNumberConflict(item) ? ' · 重复' : '')
+   : '未编号'},
+  {label: '章节标题', value: item => chapterDisplayTitle(item.name) || '未命名', run: item => {
+   novelSelection = item.id;
+   openCreativeCardEditor();
+  }},
+  {label: '状态', width: '6rem', value: chapterStatusLabel}
+ ],
+ sorts: [
+  {label: '按卷、章号升序', compare: compareChapterOrder},
+  {label: '按卷、章号降序', compare: (first, second) =>
+   compareChapterVolumes(chapterVolume(first), chapterVolume(second)) || compareChapterNumbers(first, second, true)}
+ ],
+ actions: [{label: '新建章节', icon: 'add', run: addNovelItem}],
+ onDelete: deleteChapterItems,
+ onError: () => {el('novelStatus').textContent = '无法保存删除操作，请重试。';}
+});
+
+function updateChapterVolumeFilters(items) {
+ // 按当前资料重建卷筛选，保留仍然存在的选中卷。
+ const volume = chapterList.options.filters?.[chapterList.filter]?.volume;
+ const volumes = [...new Set(items.map(chapterVolume))].sort(compareChapterVolumes);
+ chapterList.options.filters = [
+  {label: '全部卷'},
+  ...volumes.map(name => ({label: name || '未分卷', volume: name, match: item => chapterVolume(item) === name}))
+ ];
+ chapterList.filter = Math.max(0, chapterList.options.filters.findIndex(filter => filter.volume === volume));
+}
+
+function renderChapterList(items) {
+ // 同一项目在列表和编辑页之间切换时保留列表位置。
+ const projectId = currentProject().id;
+ updateChapterVolumeFilters(items);
+ chapterList.setItems(items, chapterListProjectId !== projectId);
+ chapterListProjectId = projectId;
+}
+
+function deleteChapterItems(items) {
+ // 删除选中的章节后更新资料统计，人物记录中的原有引用仍可查看。
+ const current = currentProject();
+ const project = novelProject();
+ const removed = new Set(items.map(item => item.id));
+ if (project.items.some(item => removed.has(item.acquiredChapter) || removed.has(item.payoffChapter))) {
+  el('novelStatus').textContent = '物品档案仍引用选中的章节，请先解除关联。';
+  return [];
+ }
+ const prose = project.prose.filter(item => !removed.has(item.id));
+ localStorage.setItem(novelKey, JSON.stringify({...novelData, [current.id]: {...project, prose}}));
+ project.prose = prose;
+ updateChapterVolumeFilters(prose);
+ window.scheduleCreativeSync?.();
+ renderProjectStats();
+ el('novelStatus').textContent = '已删除 ' + removed.size + ' 章。';
+ return removed;
+}
+
+function renderNovelList(items, selected, schema) {
+ // 更新其他创作页的条目和选中状态。
+ const cardOverview = creativeCardKinds.has(novelTab) || managingCreativeCards;
+ const rows = items.map((item, index) => {
+  const button = document.createElement(managingCreativeCards ? 'label' : 'button');
+  button.className = 'novel-item' + (!managingCreativeCards && item === selected ? ' selected' : '');
+  if (!managingCreativeCards) button.type = 'button';
+  if (cardOverview) button.dataset.creativeCardId = item.id;
+  if (!managingCreativeCards && item === selected) button.setAttribute('aria-current', 'true');
+  const title = document.createElement('strong');
+  title.textContent = (cardOverview ? '' : String(index + 1).padStart(2, '0') + ' · ') + (item.name || '未命名');
+  const summary = document.createElement('small');
+  if (novelTab === 'network') {
+   const route = document.createElement('span');
+   route.className = 'network-route';
+   renderStoryNetworkRoute(route, item, novelProject().story);
+   button.append(title, route);
+  } else {
+   summary.textContent = item[schema.summary] || schema.description;
+   button.append(title, summary);
+  }
+  if (managingCreativeCards) {
+   const checkbox = document.createElement('input');
+   checkbox.type = 'checkbox';
+   checkbox.checked = selectedCreativeCards.has(item.id);
+   checkbox.setAttribute('aria-label', '选择' + (item.name || '未命名卡片'));
+   checkbox.onchange = () => {
+    if (checkbox.checked) selectedCreativeCards.add(item.id);
+    else selectedCreativeCards.delete(item.id);
+    updateCreativeCardManagement();
+   };
+   button.classList.add('creative-card-choice');
+   button.prepend(checkbox);
+   return button;
+  }
+  button.onclick = () => {
+   novelSelection = item.id;
+   if (cardOverview) {
+    openCreativeCardEditor();
+    return;
+   }
+   renderNovel();
+   el('novelList').children[index]?.focus();
+  };
+  return button;
+ });
+ const list = el('novelList');
+ if (cardOverview) {
+  const columns = Array.from({length: 2}, () => {
+   const column = document.createElement('div');
+   column.className = 'project-progress-column';
+   return column;
+  });
+  rows.forEach((row, index) => {
+   row.style.order = index;
+   columns[index % columns.length].append(row);
+  });
+  list.replaceChildren(...columns);
+  delete list.dataset.twoColumns;
+  scheduleProjectProgressLayout();
+ } else {
+  list.replaceChildren(...rows);
+ }
+}
+
+function synopsisDetailsEditor(synopsis, readOnly) {
+ // Display the saved fields with the shared list and open one form at a time.
+ const root = document.createElement('div');
+ root.className = 'list-control';
+
+ function entries() {
+  // The field name is the stable list key until the author renames it.
+  return Object.entries(synopsis.details ?? {}).map(([name, content]) => ({name, content}));
+ }
+
+ function persist(details) {
+  // Restore the stored value if the browser cannot save the change.
+  const previous = synopsis.details;
+  synopsis.details = details;
+  if (saveNovel()) return true;
+  synopsis.details = previous;
+  return false;
+ }
+
+ function openField(item, anchor) {
+  // Use the default workbench form in a native modal.
+  if (readOnly) {
+   const content = document.createElement('pre');
+   content.className = 'result';
+   content.textContent = item.content;
+   list.openDialog(item.name, content, anchor);
+   return;
+  }
+  const form = document.createElement('form');
+  form.className = 'novel-form';
+  form.innerHTML = `
+   <label>字段名<input name="fieldName" required></label>
+   <label>内容<textarea name="fieldContent" rows="5"></textarea></label>
+   <div class="toolbar"><span class="muted" role="status"></span><button class="primary" type="submit">保存</button></div>
+  `;
+  const {fieldName, fieldContent} = form.elements;
+  fieldName.value = item?.name ?? '';
+  fieldContent.value = item?.content ?? '';
+  const dialog = list.openDialog(item ? '编辑细节' : '添加细节', form, anchor);
+  fieldName.oninput = () => fieldName.setCustomValidity('');
+  form.onsubmit = event => {
+   event.preventDefault();
+   const name = fieldName.value.trim();
+   if (!name || (name !== item?.name && Object.hasOwn(synopsis.details ?? {}, name))) {
+    fieldName.setCustomValidity(name ? '字段名已存在。' : '请填写字段名。');
+    fieldName.reportValidity();
+    return;
+   }
+   const rows = entries().map(row => row.name === item?.name ? [name, fieldContent.value] : [row.name, row.content]);
+   if (!item) rows.push([name, fieldContent.value]);
+   if (!persist(Object.fromEntries(rows))) {
+    form.querySelector('[role="status"]').textContent = '保存失败，当前内容已保留。';
+    return;
+   }
+   dialog.addEventListener('close', () => {
+    list.setItems(entries());
+    const buttons = list.root.querySelectorAll('button');
+    const target = Array.from(buttons).find(button => button.textContent === name) ||
+     list.root.querySelector('#addSynopsisDetail');
+    target?.focus({preventScroll: true});
+   }, {once: true});
+   dialog.close();
+  };
+ }
+
+ const list = new WorkspaceList(root, {
+  label: '扩展细节',
+  title: '扩展细节',
+  key: item => item.name,
+  pageSize: 15,
+  emptyText: '暂无细节。',
+  columns: [
+   {label: '字段名', width: '25%', render: item => {
+    const button = list.button(item.name, () => openField(item, button));
+    button.className = 'list-control-detail-button';
+    return button;
+   }},
+   {label: '内容', value: item => item.content.length > 120 ? item.content.slice(0, 120) + '…' : item.content}
+  ],
+  actions: readOnly ? [] : [{id: 'addSynopsisDetail', label: '添加细节', icon: 'add',
+   run: () => openField(null, root.querySelector('#addSynopsisDetail'))}],
+  onDelete: readOnly ? undefined : items => {
+   const names = new Set(items.map(item => item.name));
+   const remaining = entries().filter(item => !names.has(item.name)).map(item => [item.name, item.content]);
+   return persist(Object.fromEntries(remaining)) ? [...names] : [];
+  }
+ });
+ list.setItems(entries());
+ return root;
+}
+
+function synopsisArchive(items) {
+ // 旧项目的额外梗概只作为存档展示。
+ const archive = document.createElement('details');
+ const title = document.createElement('summary');
+ title.textContent = '历史梗概';
+ archive.append(title);
+ for (const item of items) {
+  const entry = document.createElement('pre');
+  entry.className = 'result';
+  entry.textContent = [
+   item.name, item.summary, item.direction, item.setting,
+   ...Object.entries(item.details ?? {}).map(([name, content]) => name + '：' + content)
+  ].filter(Boolean).join('\n');
+  archive.append(entry);
+ }
+ return archive;
+}
+
+let creativeTextareaFrame = 0;
+
+function scheduleCreativeTextareaLayout() {
+ // 等表单显示后再按当前宽度测量换行后的正文高度。
+ cancelAnimationFrame(creativeTextareaFrame);
+ creativeTextareaFrame = requestAnimationFrame(() => {
+  const editor = el('novelEditor');
+  if (!editor.clientWidth) return;
+  const inputs = [...editor.querySelectorAll('textarea')];
+  for (const input of inputs) input.style.removeProperty('min-height');
+  const heights = inputs.map(input => input.scrollHeight > input.clientHeight
+   ? input.scrollHeight + input.offsetHeight - input.clientHeight : 0);
+  inputs.forEach((input, index) => {
+   if (heights[index]) input.style.minHeight = heights[index] + 'px';
+  });
+ });
+}
+
+function selectedCreativeEntry(project = novelProject()) {
+ // 待审预览只在当前项目的原详情页使用，草案不进入已保存资料。
+ if (creativePreviewRecord && creativePreviewRecord.projectId === currentProject()?.id && creativePreviewRecord.kind === novelTab) {
+  return creativePreviewRecord.item;
+ }
+ return project?.[novelTab]?.find(item => item.id === novelSelection);
+}
+
+function renderStoryNetworkRoute(route, item, stories) {
+ // 用故事线名称展示关系，兼容旧记录中缺失的关联。
+ const endpoint = id => stories.find(story => story.id === id)?.name || (id ? '故事线不可用' : '待选择');
+ const from = document.createElement('span');
+ const link = document.createElement('span');
+ const to = document.createElement('span');
+ from.className = to.className = 'network-endpoint';
+ link.className = 'network-connection';
+ from.textContent = endpoint(item.from);
+ link.textContent = item.relation?.trim() ? item.relation.trim() + ' →' : '→';
+ to.textContent = endpoint(item.to);
+ route.replaceChildren(from, link, to);
+}
+
+function renderNovel() {
+ // 人物和故事线独立编辑，其他资料沿用现有布局。
+ const project = novelProject();
+ if (!project) return;
+ const character = novelTab === 'characters';
+ const chapters = novelTab === 'prose';
+ const itemTable = novelTab === 'items';
+ const network = novelTab === 'network';
+ const schema = creationSchemas[novelTab];
+ const items = project[novelTab];
+ const readOnly = creativePreviewRecord && creativePreviewRecord.projectId === currentProject()?.id && creativePreviewRecord.kind === novelTab;
+ el('characterList').hidden = !character;
+ el('chapterList').hidden = !chapters;
+ el('itemList').hidden = !itemTable;
+ el('novelLayout').hidden = character || chapters || itemTable;
+ const singleSynopsis = novelTab === 'synopsis';
+ const cardOverview = creativeCardKinds.has(novelTab) || managingCreativeCards;
+ updateCreativeCardManagement();
+ el('novelLayout').classList.toggle('creative-card-layout', cardOverview);
+ el('novelList').classList.toggle('creative-card-list', cardOverview);
+ el('creativeCardListEmpty').hidden = !cardOverview || items.length > 0;
+ el('novelLayout').classList.toggle('single-synopsis', singleSynopsis);
+ el('novelList').hidden = (singleSynopsis && !managingCreativeCards) || (network && !items.length);
+ el('novelActions').hidden = character || chapters || itemTable || cardOverview || (singleSynopsis && items.length > 0);
+ const addCard = el('addCreativeCard');
+ addCard.hidden = !cardOverview || managingCreativeCards;
+ addCard.disabled = network && project.story.length < 2;
+ if (cardOverview) {
+  addCard.title = schema.add;
+  addCard.setAttribute('aria-label', schema.add);
+  const empty = el('creativeCardListEmpty');
+  empty.textContent = network && project.story.length < 2
+   ? '已有 ' + project.story.length + ' 条故事线，至少需要两条才能新建关系。'
+   : '还没有' + schema.add.replace(/^新建/, '') + '。';
+ }
+ el('charactersTab').classList.toggle('active', character);
+ el('storyTab').classList.toggle('active', !character);
+ el('addNovel').textContent = schema.add;
+ const selected = selectedCreativeEntry(project) ?? (singleSynopsis || !(character || chapters || itemTable || cardOverview) ? items[0] : null);
+ novelSelection = selected?.id ?? null;
+ if (character) {
+  const projectId = currentProject().id;
+  updateCharacterRecordFilters(project, characterListProjectId !== projectId);
+  characterList.setItems(items, characterListProjectId !== projectId);
+  characterListProjectId = projectId;
+ } else if (chapters) {
+  renderChapterList(items);
+ } else if (itemTable) {
+  const projectId = currentProject().id;
+  itemList.setItems(items, itemListProjectId !== projectId);
+  itemListProjectId = projectId;
+ } else if (!singleSynopsis || managingCreativeCards) {
+  renderNovelList(items, selected, schema);
+ }
+ const editor = el('novelEditor');
+ if (character) {
+  el('characterEditBody').prepend(editor);
+ } else if (cardOverview || chapters || itemTable || readOnly) {
+  el('creativeCardEditBody').prepend(editor);
+ } else {
+  el('novelLayout').append(editor);
+ }
+ updateChapterPreview(chapters ? selected : null);
+ editor.hidden = managingCreativeCards || ((character || cardOverview || chapters || itemTable) && !selected) || (chapters && !chapterInformationOpen);
+ editor.replaceChildren();
+ if (editor.hidden) return;
+ if (!selected) {
+  const empty = document.createElement('div');
+  empty.className = 'novel-empty';
+  empty.textContent = schema.description;
+  editor.append(empty);
+  return;
+ }
+ const form=document.createElement('div');form.className = character ? 'novel-form character-form' : 'novel-form';
+ const route = network ? document.createElement('p') : null;
+ if (!character && !cardOverview && !chapters && !itemTable) {
+  const heading = document.createElement('h2');
+  heading.textContent = schema.title;
+  form.append(heading);
+ }
+ if (route) {
+  route.className = 'network-route';
+  renderStoryNetworkRoute(route, selected, project.story);
+  form.append(route);
+ }
+ const fields = character ? schema.fields.filter(([key]) => key !== 'relations') : schema.fields;
+ const networkFields = network ? document.createElement('div') : null;
+ if (networkFields) {
+  networkFields.className = 'network-fields';
+  form.append(networkFields);
+ }
+ const columns = character ? Array.from({length: 2}, () => {
+  const column = document.createElement('div');
+  column.className = 'character-form-column';
+  form.append(column);
+  return column;
+ }) : [form];
+ fields.forEach(([key,title,multiline], index)=>{
+  // 左右两列独立堆叠，同列字段保持原有顺序。
+  if (key === 'sectionNotes' || (key === 'alternateDraftNotes' && !selected[key])) return;
+  const label=document.createElement('label');label.textContent=title;
+  const storyLink = (novelTab === 'network' && ['from', 'to'].includes(key)) || key === 'storyLine';
+  const completion = key === 'completion';
+  const itemLink = itemTable ? {origin: 'setting', acquiredChapter: 'prose', payoffChapter: 'prose'}[key] : null;
+  const input = document.createElement(key === 'importance' || storyLink || completion || itemLink ? 'select' : multiline ? 'textarea' : 'input');
+  if (key === 'importance') {
+   for (const [value, caption] of characterImportance) input.add(new Option(caption, value));
+   input.value = characterImportance.has(selected[key]) ? selected[key] : '';
+  } else if (itemLink) {
+   input.append(new Option('未关联', ''));
+   for (const record of project[itemLink]) input.append(new Option(record.name || '未命名', record.id));
+   if (selected[key] && !project[itemLink].some(record => record.id === selected[key])) {
+    input.append(new Option('原有引用：' + selected[key], selected[key]));
+   }
+   input.value = selected[key] ?? '';
+  } else if (storyLink) {
+   const opposite = key === 'from' ? selected.to : key === 'to' ? selected.from : null;
+   input.append(new Option('选择故事线', ''));
+   for (const line of project.story) {
+    const option = new Option(line.name || '未命名', line.id);
+    option.disabled = line.id === opposite && line.id !== selected[key];
+    input.append(option);
+   }
+   if (selected[key] && ![...input.options].some(option => option.value === selected[key])) {
+    input.append(new Option('原有引用：' + selected[key], selected[key]));
+   }
+   input.value = selected[key] || '';
+   if (novelTab === 'network') input.dataset.storyEndpoint = key;
+  } else if (completion) {
+   if (chapters) {
+    const finished = new Option('已完成', 'complete');
+    finished.disabled = !String(selected.content ?? '').trim();
+    const reviewed = new Option('自审完成', 'self_reviewed');
+    reviewed.disabled = selected.completion !== 'self_reviewed' || !selected.content?.trim();
+    input.append(new Option('草稿', 'draft'), reviewed, finished);
+    input.value = chapterStatusLabel(selected) === '草稿' ? 'draft' : selected.completion;
+    input.dataset.chapterCompletion = 'true';
+   } else {
+    input.append(new Option('未标记', ''), new Option('推进中', 'active'), new Option('已完结', 'complete'));
+    input.value = selected.completion ?? '';
+   }
+  } else {
+   input.value = typeof selected[key] === 'string' ? selected[key] : '';
+  }
+  if (chapters && key === 'chapter') {
+   input.inputMode = 'numeric';
+   input.pattern = '[1-9][0-9]*';
+  }
+  if (itemTable && ['value', 'quantum'].includes(key)) input.inputMode = 'decimal';
+  if (itemTable && key === 'effects') input.placeholder = '每行一项，例如 基础攻击｜12｜点｜持握时';
+  if (chapters && key === 'content') input.className = 'chapter-content';
+  if (readOnly) {
+   if (input.tagName === 'SELECT') input.disabled = true;
+   else input.readOnly = true;
+  } else {
+   input.oninput = () => {
+    if (itemTable && ['value', 'quantum'].includes(key)) {
+     const valid = !input.value || parseItemDecimal(input.value) > 0n;
+     input.setCustomValidity(valid ? '' : '请输入正数，最多六位小数。');
+     if (!valid) {
+      input.reportValidity();
+      return;
+     }
+    }
+    if (chapters && key === 'chapter' && input.value && !/^[1-9][0-9]*$/.test(input.value)) {
+     input.setCustomValidity('请填写正整数章号。');
+     return;
+    }
+    input.setCustomValidity('');
+    if (chapters && (key === 'chapter' || key === 'volume') && input.value !== (selected[key] ?? '') &&
+     hasChapterNumberConflict({...selected, [key]: input.value})) {
+     input.setCustomValidity('同一卷已经有这个章号。');
+     return;
+    }
+    selected[key] = input.value;
+    if (route && key === 'relation') renderStoryNetworkRoute(route, selected, project.story);
+    if (novelTab === 'prose' && key === 'content') {
+     delete selected.chapterSummary;
+     const status = form.querySelector('[data-chapter-completion]');
+     status.querySelector('[value="complete"]').disabled = !input.value.trim();
+     if (selected.completion === 'self_reviewed' || (!input.value.trim() && selected.completion === 'complete')) {
+      status.querySelector('[value="self_reviewed"]').disabled = true;
+      selected.completion = 'draft';
+      status.value = 'draft';
+     }
+    }
+    saveNovel();
+    if (completion || (novelTab === 'prose' && key === 'content')) renderProjectStats();
+    if (!character && !chapters && !singleSynopsis && !cardOverview && (key === 'name' || key === schema.summary)) renderNovelList(items, selected, schema);
+    if ((cardOverview || chapters) && key === 'name') {
+     el('creativeCardEditTitle').textContent = (chapters ? chapterDisplayTitle(input.value) : input.value.trim()) || schema.title;
+    }
+    if (chapters && key === 'content') {
+     el('copyChapterText').disabled = !input.value.trim();
+     updateChapterWordCount(input.value);
+    }
+   };
+   input.onchange = () => {
+    if (chapters && (key === 'chapter' || key === 'volume') && !input.reportValidity()) {
+     input.value = selected[key] ?? '';
+     input.setCustomValidity('');
+    }
+    if (novelTab === 'network' && storyLink) {
+     const other = form.querySelector('[data-story-endpoint="' + (key === 'from' ? 'to' : 'from') + '"]');
+     for (const option of other.options) option.disabled = Boolean(option.value) && option.value === input.value;
+     renderStoryNetworkRoute(route, selected, project.story);
+    }
+    if (character && ['name', 'role', 'importance'].includes(key)) characterList.setItems(project.characters);
+   };
+  }
+  label.append(input);
+  (networkFields && !multiline ? networkFields : columns[index % columns.length]).append(label);
+ });
+ if (singleSynopsis) {
+  form.append(synopsisDetailsEditor(selected, Boolean(readOnly)));
+  if (!readOnly && items.length > 1) form.append(synopsisArchive(items.slice(1)));
+ }
+ const actions=document.createElement('div');actions.className='toolbar';
+ const hint=document.createElement('span');hint.className='muted';hint.textContent=readOnly ? creativePreviewRecord.label : '编辑自动保存';
+ if (character && selected.relations?.trim()) {
+  const legacy = document.createElement('details');
+  const summary = document.createElement('summary');
+  const text = document.createElement('p');
+  legacy.className = 'legacy-relations';
+  summary.textContent = '旧版关系备注';
+  text.textContent = selected.relations;
+  legacy.append(summary, text);
+  form.append(legacy);
+ }
+ actions.append(hint);form.append(actions);editor.append(form);
+ scheduleCreativeTextareaLayout();
+}
+const characterRecordTypes = {
+ relations: {title:'人物关系', columns:[['target','关联人物','characters'], ['type','关系类型'], ['detail','关系说明']]},
+ participation: {title:'参与场景', columns:[['scene','关联章节','prose'], ['name','场景名称'], ['role','参与方式']]},
+ visits: {title:'到访场景', columns:[['scene','关联章节','prose'], ['name','场景 / 地点'], ['time','到访时间'], ['detail','到访缘由']]},
+ importance: {title:'故事线重要度', columns:[['line','故事线 / 节点','story'], ['scope','主线 / 支线',['主线','支线']], ['score','重要度（1–10）',Array.from({length:10}, (_, index) => String(index + 1))], ['detail','评分依据']]},
+ sceneState: {title:'场景状态', columns:[['line','故事线 / 节点','story'], ['scene','关联章节','prose'], ['name','场景名称'], ['state','人物状态'], ['detail','状态变化 / 备注']]},
+ timeline: {title:'时间线', columns:[['time','故事时间'], ['event','事件'], ['node','关联故事节点','story'], ['detail','影响 / 备注']]}
+};
+let activeRecordType = 'relations';
+const characterRecordSelect = document.createElement('select');
+characterRecordSelect.className = 'character-record-select';
+characterRecordSelect.setAttribute('aria-label', '人物记录分类');
+for (const [type, record] of Object.entries(characterRecordTypes)) {
+ characterRecordSelect.add(new Option(record.title, type));
+}
+characterRecordSelect.onchange = () => {
+ activeRecordType = characterRecordSelect.value;
+ renderCharacterRecords(novelProject(), novelSelection);
+ characterRecordSelect.focus({preventScroll: true});
+};
+
+const characterRecordList = new WorkspaceList(el('characterRecordTable'), {
+ label: '人物记录',
+ title: '人物记录',
+ note: characterRecordSelect,
+ pageSize: 15,
+ showEmptyHeader: true,
+ key: row => row.id,
+ columns: [],
+ actions: [{label: '新增记录', icon: 'add', run: addCharacterRecord}],
+ onError: () => {el('novelStatus').textContent = '无法保存删除操作，请重试。';}
+});
+
+function characterRecordRows(project, personId, type) {
+ // 记录按项目、人物及类别组织，旧项目按空表打开。
+ return project.characterRecords?.[personId]?.[type] ?? [];
+}
+
+function updateCharacterRecords(project, personId, type, rows) {
+ // 更新单张记录表，其余人物与分类保留。
+ project.characterRecords ??= {};
+ project.characterRecords[personId] ??= {};
+ project.characterRecords[personId][type] = rows;
+ saveNovel();
+}
+
+function characterRecordField(project, personId, row, [key, title, kind], rowNumber) {
+ // 通过资料 ID 关联人物、章节和故事线，改名不会断开关联。
+ const input = document.createElement(kind ? 'select' : 'input');
+ input.setAttribute('aria-label', '第 ' + rowNumber + ' 行：' + title);
+ if (Array.isArray(kind)) {
+  input.append(new Option('未填写', ''));
+  for (const value of kind) input.append(new Option(value, value));
+ } else if (kind) {
+  const options = project[kind].filter(item => kind !== 'characters' || item.id !== personId);
+  input.append(new Option('未关联', ''));
+  for (const item of options) {
+   const label = kind === 'plots' ? item.scene || item.name : item.name;
+   input.append(new Option(label || '未命名', item.id));
+  }
+  if (row[key] && !options.some(item => item.id === row[key])) {
+   input.append(new Option(row[key + 'Label'] || (kind === 'prose' ? project.plots.find(item => item.id === row[key])?.name : '') || '已移除的资料', row[key]));
+  }
+ } else {
+  input.placeholder = title;
+ }
+ input.value = row[key] ?? '';
+ input.oninput = () => {
+  row[key] = input.value;
+  if (typeof kind === 'string') row[key + 'Label'] = input.value ? input.selectedOptions[0].text : '';
+  saveNovel();
+ };
+ return input;
+}
+
+function renderCharacterRecords(project, personId) {
+ // 分类或人物切换时重置选择和页码。
+ const type = activeRecordType;
+ const {title, columns} = characterRecordTypes[type];
+ characterRecordList.options.label = title;
+ characterRecordList.options.columns = columns.map(column => ({
+  label: column[1],
+  render: (row, number) => characterRecordField(project, personId, row, column, number)
+ }));
+ characterRecordList.options.onDelete = items => {
+  const removed = new Set(items.map(row => row.id));
+  const rows = characterRecordRows(project, personId, type).filter(row => !removed.has(row.id));
+  const records = {
+   ...project.characterRecords,
+   [personId]: {...project.characterRecords?.[personId], [type]: rows}
+  };
+  localStorage.setItem(novelKey, JSON.stringify({
+   ...novelData, [currentProject().id]: {...project, characterRecords: records}
+  }));
+  project.characterRecords = records;
+  window.scheduleCreativeSync?.();
+  el('novelStatus').textContent = '已删除 ' + removed.size + ' 条记录。';
+  return removed;
+ };
+ characterRecordSelect.value = type;
+ characterRecordList.setItems(characterRecordRows(project, personId, type), true);
+}
+
+function addCharacterRecord() {
+ // 在当前分类追加记录，然后跳到末页的新行。
+ const project = novelProject();
+ const personId = novelSelection;
+ if (!project?.characters.some(person => person.id === personId)) return;
+ const rows = [...characterRecordRows(project, personId, activeRecordType), {id: crypto.randomUUID()}];
+ updateCharacterRecords(project, personId, activeRecordType, rows);
+ characterRecordList.page = Math.floor((rows.length - 1) / characterRecordList.options.pageSize);
+ characterRecordList.setItems(rows);
+ el('characterRecordTable').querySelector('tbody tr:last-child :is(input, select)')?.focus();
+}
+
+function openCharacterEditor() {
+ // 人物表单使用独立页面，名单保留搜索和排序。
+ renderNovel();
+ el('characterEditBody').append(el('novelStatus'));
+ el('creationPage').hidden = true;
+ el('characterEditPage').hidden = false;
+ activeRecordType = 'relations';
+ el('characterRecords').hidden = Boolean(creativePreviewRecord);
+ if (!creativePreviewRecord) renderCharacterRecords(novelProject(), novelSelection);
+ el('pageLocation').textContent = '人物 / ' + (creativePreviewRecord?.label ?? '编辑');
+ el('novelEditor').querySelector('input')?.focus();
+}
+
+let creativeCardScrollTop = 0;
+
+function creativeCardScrollArea() {
+ // 宽屏使用主内容区滚动，窄屏使用整页滚动。
+ const area = document.querySelector('.main-scroll');
+ return getComputedStyle(area).overflowY === 'visible' ? document.scrollingElement : area;
+}
+
+function openCreativeCardEditor({editChapter = false} = {}) {
+ // 既有章节先预览，新章节直接打开编辑表单。
+ creativeCardScrollTop = creativeCardScrollArea().scrollTop;
+ chapterInformationOpen = editChapter;
+ el('chapterCopyStatus').textContent = '';
+ renderNovel();
+ const item = selectedCreativeEntry();
+ if (!item) return;
+ const title = creationSchemas[novelTab].title;
+ el('creativeCardEditTitle').textContent = (novelTab === 'prose' ? chapterDisplayTitle(item.name) : item.name?.trim()) || title;
+ el('backToCreativeCards').title = '返回' + title;
+ el('backToCreativeCards').setAttribute('aria-label', '返回' + title);
+ el('creativeCardEditBody').append(el('novelStatus'));
+ el('creationPage').hidden = true;
+ el('creativeCardEditPage').hidden = false;
+ el('pageLocation').textContent = title + ' / ' + (creativePreviewRecord?.label ?? (novelTab === 'prose' && !chapterInformationOpen ? '预览' : '编辑'));
+ creativeCardScrollArea().scrollTop = 0;
+ const focusTarget = novelTab === 'prose' && !chapterInformationOpen ? el('creativeCardEditTitle') : el('novelEditor').querySelector('input');
+ focusTarget?.focus({preventScroll: true});
+}
+
+el('backToCreativeCards').onclick = () => {
+ const id = novelSelection;
+ openCreativePage(novelTab);
+ creativeCardScrollArea().scrollTop = creativeCardScrollTop;
+ if (novelTab === 'items') {
+  el('itemList').querySelector('input[type=search]')?.focus({preventScroll: true});
+  return;
+ }
+ if (novelTab === 'prose') {
+  el('chapterList').querySelector('input[type="search"]')?.focus({preventScroll: true});
+  return;
+ }
+ const card = [...el('novelList').querySelectorAll('[data-creative-card-id]')].find(button => button.dataset.creativeCardId === id);
+ (card ?? el('addCreativeCard')).focus({preventScroll: true});
+};
+
+el('backToCharacters').onclick = () => {
+ openCreativePage('characters');
+ el('characterList').querySelector('input[type="search"]')?.focus();
+};
+
+function deleteCharacterItems(items) {
+ // 通用列表确认后，一次保存剩余名单和人物记录。
+ const current = currentProject();
+ const project = novelProject();
+ const removed = new Set(items.map(item => item.id));
+ const remaining = project.characters.filter(item => !removed.has(item.id));
+ const records = Object.fromEntries(Object.entries(project.characterRecords ?? {}).filter(([id]) => !removed.has(id)));
+ localStorage.setItem(novelKey, JSON.stringify({...novelData, [current.id]: {...project, characters: remaining, characterRecords: records}}));
+ project.characters = remaining;
+ project.characterRecords = records;
+ window.scheduleCreativeSync?.();
+ renderProjectStats();
+ el('novelStatus').textContent = '已删除 ' + removed.size + ' 位人物。';
+ return removed;
+}
+
+el('charactersTab').onclick=()=>{novelTab='characters';novelSelection=null;renderNovel();};
+el('storyTab').onclick=()=>{novelTab='story';novelSelection=null;renderNovel();};
+function addNovelItem() {
+ // 新资料使用独立标识，项目切换时不会覆盖其他项目。
+ if(!requireProject())return;
+ if (novelTab === 'synopsis' && novelProject().synopsis.length) return;
+ const item={id:crypto.randomUUID(),name:creationSchemas[novelTab].add.replace('新建','新')};
+ const project = novelProject();
+ if (novelTab === 'network' && project.story.length < 2) return;
+ if (novelTab === 'prose') {
+  const volume = chapterList.options.filters?.[chapterList.filter]?.volume ?? '';
+  const last = project.prose.filter(entry => chapterVolume(entry).normalize('NFKC') === volume.normalize('NFKC'))
+   .map(entry => String(entry.chapter ?? '').normalize('NFKC').trim())
+   .filter(number => /^[0-9]+$/.test(number))
+   .reduce((highest, number) => BigInt(number) > highest ? BigInt(number) : highest, 0n);
+  Object.assign(item, {volume, chapter: String(last + 1n), completion: 'draft'});
+ }
+ project[novelTab].push(item);
+ novelSelection = item.id;
+ saveNovel();
+ if (novelTab === 'characters') openCharacterEditor();
+ else if (novelTab === 'prose') openCreativeCardEditor({editChapter: true});
+ else if (novelTab === 'items' || creativeCardKinds.has(novelTab)) openCreativeCardEditor();
+ else {
+  renderNovel();
+  el('novelEditor').querySelector('input')?.focus();
+ }
+}
+el('addNovel').onclick = addNovelItem;
+el('addCreativeCard').onclick = addNovelItem;
+const creationSchemas = {
+ synopsis: {title:'故事梗概',add:'新建梗概',description:'从项目来源扩展核心冲突、剧情方向与主要转折。',summary:'summary',fields:[['name','梗概标题',false],['summary','故事梗概',true],['direction','剧情方向',true],['setting','背景与前提',true]]},
+ story: {title:'故事线',add:'新建故事线',description:'从梗概拆出主线与支线，记录各自的展开与结果。',summary:'event',fields:[['name','故事线名称',false],['stage','主线 / 支线及阶段',false],['completion','故事线状态',false],['event','故事线概要',true],['conflict','冲突与转折',true],['characters','涉及人物',false],['outcome','结果与后续伏笔',true]]},
+ items: {title:'物品档案',add:'新建物品',description:'按项目登记价值、能力、来源和去向。',summary:'effects',fields:[
+  ['name','物品名称',false],['category','分类',false],['grade','品级',false],['unit','计量单位',false],
+  ['value','单位价值（价值点）',false],['quantum','最小兑换量',false],['effects','作用与数值',true],
+  ['notes','限制与代价',true],['origin','关联设定',false],['acquiredChapter','首次获得章节',false],
+  ['holder','当前持有者或去向',false],['payoff','内部伏笔与触发条件',true],['payoffChapter','兑现章节',false]
+ ]},
+ setting: {title:'设定库',add:'新建设定',description:'存档地点、规则、势力、物件和其他世界设定。',summary:'description',fields:[['name','设定名称',false],['category','设定分类',false],['description','设定内容',true],['notes','适用范围与备注',true]]},
+ characters:{title:'人物',add:'新建人物',description:'记录人物的动机、冲突与成长。',summary:'role',fields:[['name','人物姓名',false],['role','身份 / 角色',false],['importance','重要程度',false],['desire','目标与动机',true],['conflict','弱点与内在冲突',true],['relations','人物关系',true],['arc','人物成长',true]]},
+ network: {title:'故事网格',add:'新建关系',description:'选择两条故事线，记录交汇、因果或伏笔关系。',summary:'relation',fields:[['from','起始故事线',false],['to','关联故事线',false],['name','关系名称',false],['relation','关系类型',false],['facts','相关事实',true],['reason','关联说明',true]]},
+ plots:{title:'旧情节',add:'新建节拍',description:'围绕一个场景，设计一次行动和转折。',summary:'scene',fields:[['name','节拍标题',false],['scene','所属场景 / 故事节点',false],['goal','场景目标',true],['action','人物行动',true],['turn','冲突与转折',true],['result','节拍结果',true]]},
+ prose: {title:'章节',add:'新建章节',description:'按卷整理章节，定稿后标为完成。',summary:'content',fields:[['name','章节标题',false],['volume','卷名',false],['chapter','章号',false],['storyLine','关联故事线',false],['completion','章节状态',false],['beat','章节要点',false],['facts','必要人物与场景事实',true],['previous','上一章衔接',true],['content','章节正文',true],['sectionNotes','内部节纲与交接',true],['alternateDraftNotes','重复草稿备忘',true]]}
+};
+const creativeNavigation = {"synopsis":"navSynopsis","story":"navStory","setting":"navSettingsLibrary","items":"navItems","characters":"navCharacters","network":"navNetwork","prose":"navProse"};
+function openCreativePage(kind, {itemId = null, preview = null} = {}) {
+ // 创作页面仅在有效项目内打开，各类别共享编辑器但资料独立。
+ if(!requireProject())return;
+ showPage(false);el('workspace').style.display='none';el('workspaceNav').classList.remove('active');
+ el('pageLocation').textContent = creationSchemas[kind].title;
+ novelTab = kind;
+ novelSelection = itemId;
+ if (preview) creativePreviewRecord = {kind, projectId: currentProject().id, ...preview};
+ el('novelLayout').after(el('novelStatus'));
+ el('creationPage').hidden=false;el('creationTitle').textContent=creationSchemas[kind].title;el('creationDescription').textContent=creationSchemas[kind].description;
+ el(creativeNavigation[kind]).classList.add('active');
+ if (itemId || preview) {
+  if (kind === 'characters') return openCharacterEditor();
+  if (kind === 'prose' || kind === 'items' || creativeCardKinds.has(kind) || preview) return openCreativeCardEditor();
+ }
+ renderNovel();
+}
+for (const [kind, id] of Object.entries(creativeNavigation)) el(id).onclick = () => openCreativePage(kind);
+for (const button of document.querySelectorAll('.project-progress [data-page]')) {
+ button.onclick = () => el(button.dataset.page).click();
+}
+el('creationBody').append(document.querySelector('.novel-section'));
+el('charactersTab').hidden=true;el('storyTab').hidden=true;
+const creativeEditor = el('novelEditor');
+creativeEditor.addEventListener('input', event => {
+ if (event.target instanceof HTMLTextAreaElement) scheduleCreativeTextareaLayout();
+});
+let creativeEditorWidth;
+new ResizeObserver(([entry]) => {
+ const width = entry.contentRect.width;
+ if (width === creativeEditorWidth) return;
+ creativeEditorWidth = width;
+ scheduleCreativeTextareaLayout();
+}).observe(creativeEditor);
+let progressLayoutWidth;
+new ResizeObserver(([entry]) => {
+ const width = entry.contentRect.width;
+ if (width === progressLayoutWidth) return;
+ progressLayoutWidth = width;
+ scheduleProjectProgressLayout();
+}).observe(el('projectProgressCards'));
+let creativeCardsWidth;
+new ResizeObserver(([entry]) => {
+ const width = entry.contentRect.width;
+ if (width === creativeCardsWidth) return;
+ creativeCardsWidth = width;
+ scheduleProjectProgressLayout();
+}).observe(el('novelLayout'));
+render();
+showPage(false);
+</script>
+<script src="project-api.js"></script>
+
+<script src="random-tool.js"></script>
+<script src="model-settings.js"></script>
+<script src="install.js"></script>
+<script>
+(() => {
+ const session = crypto.randomUUID();
+ const resumeKey = 'wal.workspace.last-page.v1';
+ let restoring = false;
+ let workspaceRoute;
+ let lastIndex = 0;
+ const randomDetails = new Map();
+ const randomContentKeys = new WeakMap();
+
+ function currentRoute() {
+  // Capture page identity and the selected item, independent of display labels.
+  const project = currentProject()?.id ?? null;
+  if (!el('settings').hidden) {
+   const panel = activeSettings.dataset.settings;
+   const skillDocument = el('writingSkillDocument').firstElementChild;
+   const skill = panel === 'writingSkillsPanel' && !el('writingSkillDetail').hidden && skillDocument?.dataset.skillId
+    ? {id: skillDocument.dataset.skillId, title: el('writingSkillDetailTitle').textContent} : null;
+   return {page: 'settings', panel, skill, workspace: workspaceRoute};
+  }
+  if (!el('sourcePage').hidden) return {page: 'source', project};
+  if (!el('draftSchedulePanel').hidden) return {page: 'tasks', project};
+  if (!el('projectRulesPage').hidden) return {page: 'rules', project};
+  if (!el('randomDetailPage').hidden) {
+   const content = el('randomDetailContent').firstElementChild;
+   let key = randomContentKeys.get(content);
+   if (key === undefined && content) {
+    key = randomDetails.size;
+    randomContentKeys.set(content, key);
+    randomDetails.set(key, {title: el('randomDetailTitle').textContent, content});
+   }
+   return {page: 'random-detail', project, key, drawId: content?.dataset.drawId};
+  }
+  if (!el('randomHistoryPage').hidden) return {page: 'random-history', project};
+  if (!el('randomPage').hidden) return {page: 'random', project};
+  const detail = !el('characterEditPage').hidden || !el('creativeCardEditPage').hidden;
+  if (detail || !el('creationPage').hidden) {
+   return {page: 'creative', project, kind: novelTab, itemId: detail || novelTab === 'network' ? novelSelection : null,
+    preview: creativePreviewRecord, editChapter: detail && novelTab === 'prose' && chapterInformationOpen};
+  }
+  return {page: el('projectsNav').classList.contains('active') ? 'projects' : 'workspace', project};
+ }
+
+ function recordRoute() {
+  // Push only meaningful changes so repeated clicks do not consume history.
+  if (restoring) return;
+  const route = currentRoute();
+  if (route.page !== 'settings') workspaceRoute = route;
+  const previous = history.state;
+  if (previous?.session !== session) history.replaceState({session, route, index: 0}, '');
+  else if (JSON.stringify(previous.route) !== JSON.stringify(route)) {
+   lastIndex = previous.index + 1;
+   history.pushState({session, route, index: lastIndex}, '');
+  }
+  saveWorkspaceLocation(route);
+ }
+
+ function saveWorkspaceLocation(route) {
+  // Persist identifiers and view preferences, leaving drafts in their existing storage.
+  const clean = ({preview, key, workspace, ...rest}) => ({...rest, ...(workspace ? {workspace: clean(workspace)} : {})});
+  const saved = JSON.stringify({
+   route: clean(route), scroll: creativeCardScrollArea().scrollTop,
+   assistantOpen: !agentSidebar.hidden, sidebarCollapsed: el('toggleSidebar').getAttribute('aria-expanded') === 'false'
+  });
+  try { localStorage.setItem(resumeKey, saved); } catch {}
+ }
+
+ function restoreRoute(route) {
+  // Reuse existing navigation to retain the app's normal project and editor behavior.
+  if (route.page === 'settings') {
+   if (route.workspace && JSON.stringify(workspaceRoute) !== JSON.stringify(route.workspace)) restoreRoute(route.workspace);
+   setSettingsOpen(true);
+   const button = settingsButtons.find(entry => entry.dataset.settings === route.panel);
+   if (button && button !== activeSettings) selectSettings(button);
+   if (route.panel === 'writingSkillsPanel') {
+    if (route.skill && el('writingSkillDocument').firstElementChild?.dataset.skillId !== route.skill.id) {
+     writingSkillList.openDetails(route.skill);
+    } else if (route.skill && el('writingSkillDetail').hidden) {
+     writingSkillList.openDetails(route.skill);
+    } else if (!route.skill && !el('writingSkillDetail').hidden) {
+     el('backToWritingSkills').click();
+    }
+   }
+   return;
+  }
+  if (route.project && route.project !== currentProject()?.id) switchProject(route.project);
+  switch (route.page) {
+   case 'source': el('openStorySource').click(); break;
+   case 'tasks': el('draftScheduleNav').click(); break;
+   case 'rules': el('projectRulesNav').click(); break;
+   case 'creative':
+    if (!Object.hasOwn(creationSchemas, route.kind)) { showPage(false); break; }
+    if (!route.preview && route.itemId && !novelProject()?.[route.kind]?.some(item => item.id === route.itemId)) {
+     openCreativePage(route.kind);
+     break;
+    }
+    openCreativePage(route.kind, route);
+    if (route.editChapter && !chapterInformationOpen && !el('creativeCardEditPage').hidden) el('toggleChapterInformation').click();
+    break;
+   case 'random': openRandomPage(false); break;
+   case 'random-history': openRandomPage(true); break;
+   case 'random-detail':
+    const detail = randomDetails.get(route.key);
+    if (detail) {
+     openRandomPage(true);
+     openRandomDetail(detail.title, detail.content, el('backToRandom'));
+    } else if (route.drawId) {
+     openRandomRecord(route.drawId, null, el('backToRandom'));
+    } else {
+     openRandomPage(true);
+    }
+    break;
+   default: showPage(route.page === 'projects');
+  }
+  workspaceRoute = currentRoute();
+ }
+
+ let savedLocation;
+ try { savedLocation = JSON.parse(localStorage.getItem(resumeKey)); } catch {}
+ if (savedLocation?.route) {
+  restoring = true;
+  try {
+   if (savedLocation.sidebarCollapsed) el('toggleSidebar').click();
+   restoreRoute(savedLocation.route);
+   if (savedLocation.assistantOpen && agentSidebar.hidden) setAgentSidebar(true);
+  } finally { restoring = false; }
+ }
+ recordRoute();
+ if (savedLocation?.scroll > 0) requestAnimationFrame(() => {
+  creativeCardScrollArea().scrollTop = savedLocation.scroll;
+ });
+ window.addEventListener('pagehide', () => saveWorkspaceLocation(currentRoute()));
+ new MutationObserver(recordRoute).observe(el('pageLocation'), {childList: true});
+ document.addEventListener('click', () => queueMicrotask(recordRoute));
+ window.addEventListener('popstate', event => {
+  if (event.state?.session !== session) return;
+  restoring = true;
+  try { restoreRoute(event.state.route); }
+  finally { queueMicrotask(() => { restoring = false; }); }
+ });
+ document.addEventListener('auxclick', event => {
+  // Handle XButton presses when the standalone window forwards them to the page.
+  if (event.button !== 3 && event.button !== 4) return;
+  event.preventDefault();
+  if (document.querySelector('dialog[open]')) return;
+  const index = history.state?.index;
+  if (event.button === 3 && index > 0) history.back();
+  if (event.button === 4 && index < lastIndex) history.forward();
+ });
+})();
+</script>
+</body>
+</html>

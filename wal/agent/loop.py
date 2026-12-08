@@ -25,6 +25,7 @@ from .plan_tool_defs import PLAN_TOOL_DEFINITIONS, execute_plan_tool
 from .auto_tool_defs import AUTO_TOOL_DEFINITIONS, execute_auto_tool
 from .web_tool_defs import WEB_TOOL_DEFINITIONS, execute_web_tool
 from .modes import AgentMode, PLANNING_SYSTEM_PROMPT, AUTONOMOUS_SYSTEM_PROMPT, MODE_SWITCH_MESSAGES
+from wal.skills import WritingSkillRegistry
 
 def _strip_if_needed(text: str) -> str:
     """当终端不支持 Emoji 时，替换为 ASCII"""
@@ -122,6 +123,14 @@ SYSTEM_PROMPT = """你是 WAL 小说写作助手，一个专业的 AI 小说创�
 class AgentLoop:
     """LLM Agent 核心循环 — 与 UI 无关"""
 
+    def _context_budget_for_llm(self) -> int:
+        profile_limit = int(getattr(self.llm, "max_context_tokens", 0) or 0)
+        if getattr(self.llm, "protocol", "") == "llama-cpp":
+            return max(12000, min(profile_limit - 24000, 48000)) if profile_limit else 48000
+        return profile_limit or 90000
+
+    def refresh_llm_context_budget(self) -> None:
+        self.context_manager.max_tokens = self._context_budget_for_llm()
     def __init__(
         self,
         project_name: str,
@@ -160,7 +169,7 @@ class AgentLoop:
         self._update_tools_for_mode()
 
         # 上下文窗口管理（百万字级核心）
-        self.context_manager = ContextManager(max_tokens=90000, window_rounds=12)
+        self.context_manager = ContextManager(max_tokens=self._context_budget_for_llm(), window_rounds=12)
 
         # 项目目录（RAG 检索用）
         proj_base = Path(os.environ.get("WAL_PROJECTS", "projects"))
@@ -257,6 +266,12 @@ class AgentLoop:
                     )
             except Exception:
                 pass
+
+        # 已安装 Skill 只注入当前阶段所需的压缩规则，避免参考资料挤占小说上下文。
+        stage = "outline" if mode == AgentMode.PLANNING else "draft"
+        skill_guidance = WritingSkillRegistry().system_guidance(stage)
+        if skill_guidance:
+            prompt += "\n\n" + skill_guidance
 
         return _strip_if_needed(prompt)
 
