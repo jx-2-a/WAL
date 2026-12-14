@@ -37,6 +37,7 @@ function creativeResources(projectId, data = novelData[projectId]) {
     entry.content = normalizeChapterBreaks(entry.content);
     if (typeof item.lastSectionMarker === 'string') entry.lastSectionMarker = item.lastSectionMarker;
     if (typeof item.chapterSummary === 'string') entry.chapterSummary = item.chapterSummary;
+    if (typeof item.continuity === 'string') entry.continuity = item.continuity;
    }
   if (kind === 'synopsis' && item.details && typeof item.details === 'object' && !Array.isArray(item.details)) {
     entry.details = Object.fromEntries(Object.entries(item.details).sort(([first], [second]) => first.localeCompare(second)));
@@ -108,7 +109,7 @@ async function syncLiveChapterReview(project, review) {
   const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(row.content ?? ''));
   const digest = [...new Uint8Array(bytes)].map(byte => byte.toString(16).padStart(2, '0')).join('');
   if (row.content !== change.before.content && !change.acceptedContent?.includes(digest)) return false;
-  replacements.set(id, {...row, content: change.after.content, chapterSummary: undefined,
+  replacements.set(id, {...row, content: change.after.content, chapterSummary: undefined, continuity: undefined,
    completion: row.completion === 'self_reviewed' ? 'draft' : row.completion});
  }
  if (replacements.size) {
@@ -151,6 +152,7 @@ function projectSyncBody(project) {
   liveReviewRevision: liveReviewRevisions.get(project.id),
   projectStatus: project.finished ? 'finished' : project.locked ? 'locked' : 'active',
   nightlyPublish: Array.isArray(project.tasks) ? hasEnabledFanqieTask(project.tasks) : project.serverNightlyPublish === true,
+  projectTasks: project.tasks,
   storySource: project.storySource?.text ?? '',
   agentRules: projectWritingRules(project),
   referenceData: {
@@ -162,13 +164,50 @@ function projectSyncBody(project) {
  };
 }
 
+function restoreWorkDesign(project, rules) {
+ // 将工作台写入规则末尾的作品设计还原到表单，不覆盖本地风格。
+ if (project.workDesign?.style?.trim()) return;
+ const match = /(?:^|\n)作品设计：语言风格 ([\s\S]*?)。每章约 (\d+) 字，单次约 (\d+) 字，计划分 (\d+) 节。$/.exec(rules);
+ if (!match) return;
+ const [, style, chapter, section, count] = match;
+ if (+chapter < 1500 || +chapter > 12000 || +section < 1500 || +section > 2000 ||
+     Math.ceil(+chapter / +section) !== +count || style.length > 3000) return;
+ const prior = project.agentRules ?? '';
+ const base = rules.slice(0, match.index);
+ const design = {
+  style: style === '沿用既有叙事' ? '' : style,
+  chapterWords: project.workDesign?.chapterWords ?? +chapter,
+  sectionWords: project.workDesign?.sectionWords ?? +section
+ };
+ const updated = {...project, agentRules: prior === rules ? base : prior, workDesign: design};
+ const projects = state.projects.map(item => item === project ? updated : item);
+ if (state.projects.includes(project)) localStorage.setItem(storageKey, JSON.stringify({...state, projects}));
+ Object.assign(project, updated);
+ if (currentProject()?.id === project.id && !el('projectRulesPage').hidden) {
+  const form = el('projectRulesForm').elements;
+  if (form.rules.value === prior) form.rules.value = updated.agentRules;
+  if (!form.style.value) form.style.value = design.style;
+  updateChapterSectionEstimate();
+ }
+}
+
 function syncCreativeProject(project) {
  // Serialize snapshots of the same project so an older request cannot arrive last.
  if (readerOnly) return Promise.resolve();
  const previous = projectSyncRequests.get(project.id) ?? Promise.resolve();
  const syncing = previous.catch(() => {}).then(async () => {
-  const current = state.projects.find(item => item.id === project.id);
+  let current = state.projects.find(item => item.id === project.id);
   if (!current) return;
+  if (!syncedProjectBodies.has(current.id) && !current.workDesign?.style?.trim()) {
+   try {
+    const snapshot = await creativeRequest('projects/' + encodeURIComponent(current.id));
+    current = state.projects.find(item => item.id === project.id);
+    if (!current) return;
+    restoreWorkDesign(current, snapshot.agentRules ?? '');
+   } catch (error) {
+    if (error.status !== 404) throw error;
+   }
+  }
   const body = projectSyncBody(current);
   const fingerprint = JSON.stringify(body);
   if (syncedProjectBodies.get(project.id) === fingerprint) return;
@@ -287,7 +326,9 @@ async function importMissingServerProjects() {
    draft: reference.draft ?? '', agentRules: snapshot.agentRules ?? '',
    randomDraws: reference.randomDraws ?? [], locked: snapshot.projectStatus === 'locked',
    finished: snapshot.projectStatus === 'finished', serverNightlyPublish: snapshot.nightlyPublish === true,
+   tasks: snapshot.projectTasks ?? undefined,
   };
+  restoreWorkDesign(project, snapshot.agentRules ?? '');
   data[id] = {...snapshot.base, characterRecords: reference.characterRecords ?? {}};
   imported.push(project);
  }
@@ -552,25 +593,27 @@ const expandedToolGroups = new Set();
 try {
  historyBatch.value = localStorage.getItem('wal.agent-history-batch') ?? '20';
  pauseOnClose.checked = localStorage.getItem('wal.agent-pause-on-close') !== 'false';
- const savedLimit = Number(localStorage.getItem('wal.agent-max-requests') ?? 16);
- if (Number.isInteger(savedLimit) && savedLimit >= Number(maxAgentRequests.min) && savedLimit <= Number(maxAgentRequests.max)) {
-  agentRequestLimit = savedLimit;
- }
- autoAcceptDrafts.checked = localStorage.getItem('wal.agent-auto-accept') === 'true';
+
 } catch {
  historyBatch.value = '20';
  pauseOnClose.checked = true;
 }
 if (!historyBatch.value) historyBatch.value = '20';
 maxAgentRequests.value = String(agentRequestLimit);
-autoAcceptDrafts.onchange = () => {
- try { localStorage.setItem('wal.agent-auto-accept', String(autoAcceptDrafts.checked)); } catch {}
-};
+async function saveSharedAgentSetting(changes) {
+ try {
+  const saved = await creativeRequest('workbench-settings', changes);
+  agentRequestLimit = saved.maxRequests;
+  autoAcceptDrafts.checked = saved.autoAccept;
+ } catch (error) {
+  el('apiFeedback').textContent = error.message;
+  await loadSharedWorkbenchSettings().catch(() => {});
+ }
+ maxAgentRequests.value = String(agentRequestLimit);
+}
+autoAcceptDrafts.onchange = () => saveSharedAgentSetting({autoAccept: autoAcceptDrafts.checked});
 maxAgentRequests.onchange = () => {
- // Invalid edits leave the last accepted limit in effect.
- if (!maxAgentRequests.reportValidity()) return;
- agentRequestLimit = maxAgentRequests.valueAsNumber;
- try { localStorage.setItem('wal.agent-max-requests', String(agentRequestLimit)); } catch {}
+ if (maxAgentRequests.reportValidity()) saveSharedAgentSetting({maxRequests: maxAgentRequests.valueAsNumber});
 };
 
 function stopAgentHosting() {
@@ -961,6 +1004,12 @@ nextAgentStep.onclick = () => refreshAgentDraft({nextStep: true});
 function applyFinishedAgentTurn(project, route, before, updated, result, hosting = null) {
  // Only a new draft from this finished request is eligible for automatic review.
  if (hosting ? agentHosting !== hosting : !autoAcceptDrafts.checked) return false;
+ if (before.pending && result.completed && result.incrementalApplied && result.incrementalSynced &&
+     result.revision === updated.revision && result.steps?.some(step =>
+      step.kind === 'prose' && step.action === 'draft' && step.status === 'applied')) {
+  el('apiFeedback').textContent = '正文修订已自动审核，其他草案仍待审。';
+  return false;
+ }
  if (before.pending || !result.completed || !result.steps?.some(step => step.action === 'draft') ||
   !result.revision || result.revision !== updated.revision) {
   el('apiFeedback').textContent = '本次草案未自动应用，已保留待审。';
@@ -1053,6 +1102,7 @@ el('pauseAgentRound').onclick = async () => {
 };
 
 async function requestAgentTurn(project, route, snapshot, request) {
+ await loadSharedWorkbenchSettings();
  // Poll independently while the main request is waiting for the model.
  let stopped = false;
  let timer;
@@ -1078,7 +1128,7 @@ async function requestAgentTurn(project, route, snapshot, request) {
  timer = setTimeout(poll, 350);
  try {
   const result = await creativeRequest(route + '/agent', {
-   ...request, maxRequests: agentRequestLimit,
+   ...request, profile: modelProfile, maxRequests: agentRequestLimit,
    autoApplySubmissions: Boolean(request.autoApplySubmissions || autoAcceptDrafts.checked || agentHosting),
    autoApplyParagraphs: Boolean(autoAcceptDrafts.checked || agentHosting)
   });
@@ -1472,37 +1522,11 @@ function renderWritingSkillDetails(skill) {
  return browser;
 }
 
-function writingSkillToggle(skill) {
- // Keep the last saved value if the local API rejects the change.
- const toggle = document.createElement('input');
- toggle.type = 'checkbox';
- toggle.checked = skill.enabled;
- toggle.setAttribute('aria-label', '启用' + skill.title);
- toggle.onchange = async () => {
-  writingSkillSettings.dataset.busy = 'true';
-  writingSkillSettings.disabled = true;
-  writingSkillStatus.textContent = '';
-  try {
-   const result = await creativeRequest('writing-skills', {id: skill.id, enabled: toggle.checked});
-   skill.enabled = result.skills.find(item => item.id === skill.id).enabled;
-   writingSkillStatus.textContent = '已保存。';
-  } catch (error) {
-   writingSkillStatus.textContent = error.message || '无法保存写作技能。';
-  } finally {
-   toggle.checked = skill.enabled;
-   writingSkillSettings.disabled = false;
-   delete writingSkillSettings.dataset.busy;
-   toggle.focus({preventScroll: true});
-  }
- };
- return toggle;
-}
-
 const writingSkillList = new WorkspaceList(el('writingSkillList'), {
  key: skill => skill.id,
  columns: [
   {label: '技能名称', value: skill => skill.title, details: true},
-  {label: '启用', render: writingSkillToggle}
+  {label: '状态', value: () => '已关闭'}
  ],
  details: {
   title: skill => skill.title, content: renderWritingSkillDetails, mode: () => 'page',
@@ -1881,6 +1905,7 @@ async function changeDraftProjectStatus(key) {
 el('toggleDraftProjectLock').onclick = () => changeDraftProjectStatus('locked');
 el('toggleDraftProjectFinished').onclick = () => changeDraftProjectStatus('finished');
 
+const serverPublicationProgress = new Map();
 window.loadDraftSchedules = async () => {
  const project = currentProject();
  el('legacyDraftSchedules').hidden = true;
@@ -1889,6 +1914,27 @@ window.loadDraftSchedules = async () => {
  draftScheduleStatus.textContent = '';
  if (!project) return;
  renderDraftProjectStatus(project);
+ try {
+  const snapshot = await creativeRequest('projects/' + encodeURIComponent(project.id));
+  const plan = snapshot.nightlyPlan;
+  if (plan?.publicationBook) {
+   const prefix = 'fanqie:' + plan.publicationBook + ':';
+   const confirmed = new Set((snapshot.agentSteps ?? []).filter(step => step.target?.startsWith(prefix))
+    .map(step => Number(step.target.slice(prefix.length)))
+    .filter(number => number >= (plan.publishStart ?? plan.start) && number <= plan.publishEnd));
+   serverPublicationProgress.set(project.id, confirmed);
+  } else {
+   serverPublicationProgress.delete(project.id);
+  }
+  if (currentProject()?.id === project.id && project.tasks === undefined && Array.isArray(snapshot.projectTasks)) {
+   project.tasks = snapshot.projectTasks;
+   localStorage.setItem(storageKey, JSON.stringify(state));
+   window.renderProjectTasks();
+  }
+  if (currentProject()?.id === project.id) window.renderProjectTasks();
+ } catch {
+  // An unsynced local project may have no server record yet.
+ }
  try {
   const result = await creativeRequest('draft-schedules?project=' + encodeURIComponent(project.id));
   renderDraftSchedules(result.items, project.id);
@@ -1943,9 +1989,8 @@ function saveProjectTasks(project, tasks) {
  try {
   const projects = state.projects.map(item => item.id === savedProject.id ? {...item, tasks} : item);
   localStorage.setItem(storageKey, JSON.stringify({...state, projects}));
-  const previousPublish = hasEnabledFanqieTask(savedProject.tasks);
   savedProject.tasks = tasks;
-  if (hasEnabledFanqieTask(tasks) !== previousPublish) window.scheduleCreativeSync();
+  window.scheduleCreativeSync();
   if (currentProject()?.id === savedProject.id) window.renderProjectTasks();
   return true;
  } catch {
@@ -2134,7 +2179,10 @@ function projectTaskRows(project) {
  return (project.tasks ?? []).map(task => {
   const unit = task.unit || (task.kind === 'chapters' ? '章' : '项');
   const goal = task.goal || 1;
-  const progress = Math.min(goal, isFanqieChapterTask(task, unit) ? task.fanqieReceipts?.length ?? 0
+  const progress = Math.min(goal, isFanqieChapterTask(task, unit) ? new Set([
+   ...(task.fanqieReceipts ?? []).map(receipt => Number(receipt.chapter)),
+   ...(serverPublicationProgress.get(project.id) ?? [])
+  ]).size
    : unit === '章' ? chapters.filter(id => !(task.baseline ?? []).includes(id)).length
     : task.progress ?? (task.done ? goal : 0));
   const done = progress >= goal;
@@ -2272,12 +2320,12 @@ chapterFeedbackForm.onsubmit = async event => {
  submit.disabled = true;
  el('chapterFeedbackStatus').textContent = '正在保存…';
  try {
-  await creativeRequest('projects/' + encodeURIComponent(target.projectId) + '/save-notes',
+  const saved = await creativeRequest('projects/' + encodeURIComponent(target.projectId) + '/save-notes',
    {chapterId: target.chapterId, text});
   if (chapterFeedbackDrafts.get(target.key)?.trim() === text) chapterFeedbackDrafts.delete(target.key);
   if (chapterFeedbackTarget === target) {
    if (input.value.trim() === text) input.value = '';
-   el('chapterFeedbackStatus').textContent = '已保存，供后续章节参考。';
+   el('chapterFeedbackStatus').textContent = saved.duplicate ? '已收集过这条建议。' : '已收集，供下次续写使用。';
   }
  } catch (error) {
   if (chapterFeedbackTarget === target) el('chapterFeedbackStatus').textContent = error.message;

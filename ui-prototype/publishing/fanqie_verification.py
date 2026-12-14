@@ -80,6 +80,7 @@ def verification_browser(profile, session):
     global ACTIVE
     commands = session[1]
     reply = None
+    submission = None
     try:
         from playwright.sync_api import sync_playwright
 
@@ -106,9 +107,9 @@ def verification_browser(profile, session):
                         try:
                             receipt = submit_next_chapter(context, page, body["title"], body["chapters"],
                                                           body.get("expectedChapter"))
-                            reply.put((200, {"chapter": receipt}))
+                            submission = (reply, (200, {"chapter": receipt}))
                         except ValueError as error:
-                            reply.put((409, {"error": str(error)}))
+                            submission = (reply, (409, {"error": str(error)}))
                         reply = None
                         break
                     if action == "verify-open-chapter":
@@ -188,3 +189,5 @@ def verification_browser(profile, session):
         with SESSION_LOCK:
             ACTIVE = None
             LOCK.release()
+        if submission is not None:
+            submission[0].put(submission[1])

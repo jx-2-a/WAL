@@ -115,7 +115,7 @@ def chat_completion(profile, env_file, messages, *, tools=None, json_mode=False)
         payload["thinking"] = {"type": "disabled" if thinking == "none" else "enabled"}
     if thinking not in ("default", "none"):
         payload["reasoning_effort"] = thinking
-    if profile["temperature"] is not None and thinking in ("default", "none") and (not profile["deepseek"] or thinking == "none"):
+    if profile.get("temperature") is not None and thinking in ("default", "none") and (not profile["deepseek"] or thinking == "none"):
         payload["temperature"] = profile["temperature"]
     if tools:
         payload["tools"] = tools

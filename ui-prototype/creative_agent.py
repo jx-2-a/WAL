@@ -7,6 +7,7 @@ from uuid import uuid4
 
 from model_provider import DRAW_CANDIDATE_GUIDANCE, ModelError, chat_completion, with_author_rules
 from creative_state import project_state
+from section_writing import SectionWriting, continuity_brief, continuity_delta, open_threads
 
 CHARACTER_IMPORTANCE = {"core": "核心", "major": "重要", "minor": "一般", "": "未分级"}
 
@@ -126,7 +127,9 @@ def read_project_data(project, kind, item_id, offset, budget):
         if len(json.dumps(result, ensure_ascii=False).encode()) > budget:
             return {"categories": {key: len(rows) for key, rows in project["base"].items()}}
         return result
-    if kind == "characterRecords":
+    if kind == "continuity":
+        rows = open_threads(project["base"]["prose"])
+    elif kind == "characterRecords":
         rows = [{"id": key, "records": value} for key, value in reference.get(kind, {}).items()]
     elif kind == "randomDraws":
         rows = [*project.get(kind, []), *reference.get(kind, [])]
@@ -143,7 +146,7 @@ def read_project_data(project, kind, item_id, offset, budget):
     for row in rows[offset:offset + 20]:
         if kind == "prose":
             has_content = bool(row.get("content", "").strip())
-            row = {key: value for key, value in row.items() if key not in {"content", "alternateDraftNotes"}}
+            row = {key: value for key, value in row.items() if key not in {"content", "alternateDraftNotes", "continuity"}}
             row["hasContent"] = has_content
         if len(json.dumps(row, ensure_ascii=False).encode()) > budget - 64:
             row = {key: row[key] for key in ("id", "chapter", "volume", "hasContent") if key in row} | {
@@ -193,8 +196,30 @@ def compact_turn_inputs(messages, tools, budget, read_results):
         if "text" in result:
             text = result["text"]
             result["text"] = text[-160:] if result.get("field") == "lastSection" else text[:160]
+        if "paragraphs" in result:
+            result["paragraphs"] = [
+                {"paragraph_id": row["paragraph_id"], "text": row["text"][:72]}
+                for row in result["paragraphs"]
+            ]
         result["compacted"] = True
         content = json.dumps(result, ensure_ascii=False)
+        if len(content.encode()) < len(message["content"].encode()):
+            compacted[index] = {**message, "content": content}
+
+    # If excerpts still exceed the budget, drop old read payloads while retaining their locators.
+    read_indices = [index for index, message in enumerate(compacted)
+                    if message.get("tool_call_id") in read_results]
+    for index in read_indices[:-1]:
+        if len(json.dumps([compacted, tools], ensure_ascii=False).encode()) <= budget:
+            break
+        message = compacted[index]
+        result = json.loads(message["content"])
+        if result.get("field") == "lastSection":
+            continue
+        locator = {key: result[key] for key in ("kind", "id", "field", "offset", "nextOffset", "next_offset")
+                   if key in result}
+        locator.update(compacted=True, omitted=True)
+        content = json.dumps(locator, ensure_ascii=False)
         if len(content.encode()) < len(message["content"].encode()):
             compacted[index] = {**message, "content": content}
     return compacted
@@ -340,9 +365,9 @@ class AgentPaused(ModelError):
 
 
 def run_creative_agent(profile, env_file, task, snapshot, fields, edit_project, draw_option,
-                       author_rules="", project_rules="", skill_guidance="", on_progress=None,
+                       author_rules="", project_rules="", on_progress=None,
                        max_requests=16, target=None, on_checkpoint=None, should_pause=None,
-                       fanqie_tool=None, single_chapter=False, previous_chapter=None, submit_draft=None):
+                       fanqie_tool=None, single_chapter=False, previous_chapter=None, submit_draft=None, auto_revisions=False):
     # Keep tool writes in memory until the model finishes the turn.
     kinds = list(fields)
     editable_kinds = [kind for kind in kinds if kind != "plots"]
@@ -350,6 +375,7 @@ def run_creative_agent(profile, env_file, task, snapshot, fields, edit_project, 
     previous_id = previous_chapter["id"] if previous_chapter else None
     previous_reads = {}
     if previous_id:
+        task += continuity_brief(snapshot["base"]["prose"], previous_chapter, task)
         recap_field = next((field for field in ("chapterSummary", "sectionNotes")
                             if previous_chapter.get(field, "").strip()), "content")
         previous_reads = {recap_field: 0, "lastSection": 0}
@@ -359,7 +385,7 @@ def run_creative_agent(profile, env_file, task, snapshot, fields, edit_project, 
     if single_chapter:
         task += (
             "\n以末节原文确定本章第一个新行动，转场时交代上章承诺怎样落实或变化。"
-            "用 propose_edits 保存第一节，后续用最新游标和 append_chapter_section 追加。"
+            "用 propose_edits 保存第一节定稿，fields.sectionNotes 简记节尾动作与后续线索。后续用最新游标和 append_chapter_section 追加。"
             "整章通读时对照上章末尾，检查重复事件、数字、物件去向和承诺。"
             "修订后用 self_review_chapter 保存整章剧情总结。可用 submit_draft 立即提交完整章节，再用 finish_turn 留下下一章可接的事项。"
         )
@@ -369,7 +395,7 @@ def run_creative_agent(profile, env_file, task, snapshot, fields, edit_project, 
         chapters = {chapter["id"]: chapter for chapter in (project["pending"] or project["base"])["prose"]}
         return {chapter_id for chapter_id in original_chapters.keys() | chapters.keys()
                 if original_chapters.get(chapter_id) != chapters.get(chapter_id)}
-    read_kinds_allowed = [*kinds, "overview", "characterRecords", "randomOptions", "randomDraws"]
+    read_kinds_allowed = [*kinds, "overview", "continuity", "characterRecords", "randomOptions", "randomDraws"]
     standalone_texts = ["storySource", "draft"]
     tools = [tool(
         "propose_edits", "暂存创建、更新或删除。删除使用对应分类、条目 ID 和理由，清理重复项时可附保留条目 ID。用 finish_turn 结束本轮。",
@@ -416,8 +442,8 @@ def run_creative_agent(profile, env_file, task, snapshot, fields, edit_project, 
     for name, kind in design_tools.items():
         fields_for_tool = {field: {"type": "string", "description": label} for field, label in design_fields[kind].items()}
         if name == "create_story_line":
-            tools.append(tool(name, "新建一条故事线，把实际内容直接填入各字段。", fields_for_tool,
-                              ["name", "event", "conflict", "outcome"]))
+            tools.append(tool(name, "填写故事线名称和当前发生的事。冲突和走向明确后再补。", fields_for_tool,
+                              ["name", "event"]))
             continue
         tools.append(tool(
             name, "改写已有梗概或故事线时优先使用。把改写后的文字直接填进对应字段，只传实际改动。",
@@ -469,15 +495,23 @@ def run_creative_agent(profile, env_file, task, snapshot, fields, edit_project, 
         "append_chapter_section", "按最新 continuation 的节尾与交接，推进章节目标中尚未写到的情节。content 只提交本节新增正文。已发生的情节作为后续行动的前提，回扣按叙事需要使用。每次收到新游标再提交下一节。",
         {"id": {"type": "string"}, "cursor": {"type": "string", "description": "上次工具返回的续写游标。"},
          "content": {"type": "string"}, "summary": {"type": "string",
-          "description": "简述本节已经写成的事件、节尾的人物与局势、仍待推进的情节。"}},
+          "description": "只记本节变化、人物所知、物品去向、伏笔和下一节能接住的动作。"}},
         ["id", "cursor", "content", "summary"],
     ))
     tools.append(tool(
         "self_review_chapter", "通读完整章节后，核对正文完整、衔接、人物与设定一致及是否有无意重写的段落。通过才标记自审完成，有问题先修订。",
         {"id": {"type": "string"}, "summary": {"type": "string", "maxLength": 500, "description": "简述已核对的内容。"},
+         "continuity": {"type": "array", "maxItems": 24,
+                        "description": "本章影响后文的变化。沿用原名，写清人物所知、物品去向、伏笔线索或承诺。收束时注明实际结果并设 closed=true。未变的省略，无变化传空数组。",
+                        "items": {"type": "object", "properties": {
+                            "kind": {"type": "string", "enum": ["人物", "物品", "伏笔", "约定"]},
+                            "name": {"type": "string", "maxLength": 48},
+                            "detail": {"type": "string", "maxLength": 160},
+                            "closed": {"type": "boolean"}},
+                            "required": ["kind", "name", "detail"]}},
          "chapter_summary": {"type": "string", "maxLength": 1200,
                              "description": "按实际正文总结全章剧情：起始局面、主要行动与因果、结果、新事实，以及章末时地、人物状态、未决事项和已作出的承诺。只写正文实际发生的事。"}},
-        ["id", "summary", "chapter_summary"],
+        ["id", "summary", "chapter_summary", "continuity"],
     ))
     tools.append(tool(
         "report_progress", "给作者留一条简短的过程评论，说明已确认的资料、仍缺或待核对的内容，以及接下来要做的事。按实际工具结果写。",
@@ -523,6 +557,9 @@ def run_creative_agent(profile, env_file, task, snapshot, fields, edit_project, 
                 "introduction": {"type": "string", "minLength": 50, "maxLength": 500},
             }, []),
         ])
+    revised_ids = set()
+    if auto_revisions:
+        task += "\n已归档章节按段修订完后，逐章调用 self_review_chapter 更新总结与衔接，完成本轮时自动审核修订。"
     if submit_draft:
         task += "\n本轮已开启自动审核。资料定稿后调用 submit_draft 提交对应 ID，无需等其他草案写完。"
         tools.append(tool(
@@ -562,15 +599,22 @@ def run_creative_agent(profile, env_file, task, snapshot, fields, edit_project, 
         + "\n".join(f"{name}：{entry['function']['description'].split('。', 1)[0]}"
                     for name, entry in tool_catalog.items() if name != "finish_turn")
     )
+    section = SectionWriting(snapshot)
+    instructions += ("\n新写每一节分三次独立请求。加载正文保存工具后，plan_section 和 draft_section 按顺序自动开放，"
+                     "各自单独调用。第三次按前文和作者经验修订，只将定稿写入正文。续节沿用最新游标。"
+                     "已写段落的校对仍用 revise_chapter。评价只指导本次续写，不复述到备忘或交接。"
+                     "用 read_project(kind=continuity) 查跨章细节，按原名更新。必要时用 chapterId 核对原文。")
     project_notes = list(dict.fromkeys(" ".join(note["text"].split())
-                                       for note in snapshot.get("projectNotes", []) if note["text"].strip()))
+                                       for note in snapshot.get("projectNotes", [])
+                                       if note["text"].strip() and not note["text"].startswith("续写评价（")))
     if project_notes:
-        instructions += ("\n以下项目备忘供检索和写作参考。续写评价是作者对后续章节的建议。"
-                         "把指出的问题转成续章检查点，按作者指定的方向推进；评价本身不授权修改已归档章节。"
+        instructions += ("\n以下项目备忘供检索和写作参考。"
                          "冲突时以本轮作者要求及现有正文为准。"
                          "已有信息无需重新记录：\n" + json.dumps(project_notes, ensure_ascii=False))
-    if skill_guidance:
-        instructions += "\n\n" + skill_guidance
+    feedback_sent = False
+    if single_chapter and section.feedback:
+        task += "\n本章作者引导（仅供创作参考）：" + json.dumps(section.feedback, ensure_ascii=False)
+        feedback_sent = True
     system = with_author_rules(instructions, author_rules, project_rules)
     messages = [{"role": "system", "content": system}, {"role": "user", "content": task}]
     input_budget = profile["context"] - profile["output"]
@@ -580,12 +624,24 @@ def run_creative_agent(profile, env_file, task, snapshot, fields, edit_project, 
         raise ModelError("完整创作提示词、本轮任务和工具定义已超出模型的输入预算。请增大模型上下文窗口或调整输出上限。")
     state_budget = min(3600, available // 4)
     if state_budget >= 320:
-        summary = project_state(snapshot, state_budget, target)
+        summary = project_state(snapshot, state_budget, target, previous_chapter, task)
         prefix = "工作台计算的项目状态（供参考，可能省略部分条目）："
+        if previous_chapter:
+            prefix = "续章摘要仅选取部分关联资料。按需查阅完整档案，未列出不代表不存在："
         messages[-1]["content"] = prefix + json.dumps(summary, ensure_ascii=False, separators=(",", ":")) + "\n\n本轮任务：" + task
     read_results = set()
     staged = snapshot
     steps = []
+
+    def draw_once(request):
+        # 独立抽取和构思内抽取使用同一份历史及每节次数限制。
+        nonlocal staged
+        if section.winner is not None or section.calls:
+            raise ValueError("本节已抽取或已进入初稿，请沿用当前构思。")
+        staged, draw = draw_option({**request, "count": 1}, staged, "ai")
+        section.winner = draw["set"]["options"][draw["winner"]]["label"]
+        record("draw", "randomDraws", draw["set"]["title"], section.winner, target=draw["id"], draw=draw)
+        return {"status": "ok", "winner": section.winner, "recordId": draw["id"]}
 
     def record(action, kind, title, detail, **extra):
         # Record executed actions and their outputs, excluding hidden reasoning.
@@ -606,6 +662,10 @@ def run_creative_agent(profile, env_file, task, snapshot, fields, edit_project, 
     for turn in range(max_requests):
         check_pause()
         active_tools = base_tools + [tool_catalog[name] for name in selected_tools]
+        writing = bool({"propose_edits", "append_chapter_section"}.intersection(selected_tools))
+        stage_tool = section.next_tool(tool) if writing or section.calls else None
+        if stage_tool:
+            active_tools.append(stage_tool)
         schemas = {entry["function"]["name"]: entry["function"]["parameters"] for entry in active_tools}
         base_size = len(json.dumps([messages[:2], active_tools], ensure_ascii=False).encode())
         read_budget = min(8000, max(512, (input_budget - base_size) // 2))
@@ -634,7 +694,7 @@ def run_creative_agent(profile, env_file, task, snapshot, fields, edit_project, 
                 raise ModelError("模型返回的工具调用超出单轮上限。")
             if isinstance(content, str) and INLINE_TOOL_MARKUP.search(content):
                 if not calls:
-                    calls = recover_inline_tool_calls(content, tools)
+                    calls = recover_inline_tool_calls(content, active_tools)
                     if not calls:
                         if retried_inline_markup or turn == max_requests - 1:
                             raise ModelError("模型未能提交有效的工具调用，未保存草案。请重试。")
@@ -645,6 +705,9 @@ def run_creative_agent(profile, env_file, task, snapshot, fields, edit_project, 
             if not calls:
                 if not isinstance(content, str) or not content.strip():
                     raise ModelError("模型未返回有效的 Agent 回复。")
+                if section.calls:
+                    messages.append({"role": "user", "content": "请继续完成当前小节，定稿后再结束。"})
+                    continue
                 if staged["revision"] != snapshot["revision"]:
                     if warned_finish or turn == max_requests - 1:
                         raise ModelError("草案已暂存，但助手尚未确认本轮完成或写下交接。草案未提交审核。")
@@ -683,7 +746,25 @@ def run_creative_agent(profile, env_file, task, snapshot, fields, edit_project, 
                         raise ValueError("工具不可用。")
                     if not set(schema["required"]) <= args.keys() or args.keys() - schema["properties"].keys():
                         raise ValueError(f"{name} 的参数缺失或包含未定义字段。")
-                    if name == "load_tools":
+                    if name in {"plan_section", "draft_section"}:
+                        if len(calls) != 1 or not previous_read_before_batch:
+                            raise ValueError("先读完前章交接和末节，再单独提交本节构思或初稿。")
+                        if name == "plan_section":
+                            if not isinstance(args["outline"], str) or not 0 < len(args["outline"].strip()) <= 800:
+                                raise ValueError("请用 800 字以内的文字概括本节。")
+                            request = section.draw_request(args)
+                            if request:
+                                draw_once(request)
+                            function["arguments"] = json.dumps({"outline": args["outline"]}, ensure_ascii=False)
+                        guidance = section.prepare(function, args)
+                        label = "构思" if name == "plan_section" else "初稿"
+                        record("progress", "prose", f"第 {section.number} 节 · {label}",
+                               "构思完成，开始写初稿。" if name == "plan_section" else "初稿完成，开始修订。")
+                        result = {"next": guidance}
+                        if section.winner and name == "plan_section":
+                            result["本节选中"] = section.winner
+                            result["next"] += "把选中变化自然写进初稿，只写这一种走向。"
+                    elif name == "load_tools":
                         names = args["names"]
                         resource_kinds = args.get("resource_kinds", [])
                         if (not isinstance(names, list) or not 1 <= len(names) <= 8
@@ -703,6 +784,11 @@ def run_creative_agent(profile, env_file, task, snapshot, fields, edit_project, 
                         selected_tools = requested_tools
                         result = {"status": "ready_next_request", "tools": [*selected_tools, "finish_turn"],
                                   "fields": {kind: fields[kind].split() for kind in resource_kinds}}
+                        if {"propose_edits", "append_chapter_section"}.intersection(selected_tools) and not section.calls:
+                            result["new_section"] = "新写一节时先单独调用 plan_section。"
+                        if not feedback_sent and section.feedback and "new_section" in result:
+                            result["本章作者引导"] = section.feedback
+                            feedback_sent = True
                     elif name in {"read_project", "read_text"}:
                         kind = args.get("kind")
                         item_id, offset = args.get("id"), args.get("offset", 0)
@@ -779,8 +865,10 @@ def run_creative_agent(profile, env_file, task, snapshot, fields, edit_project, 
                         _, spans = chapter_paragraphs(staged, item_id)
                         page = list(spans.items())[offset:offset + 8]
                         next_offset = offset + len(page)
-                        result = {"paragraphs": [{"paragraph_id": key, "text": span[2]} for key, span in page],
+                        result = {"kind": "prose", "id": item_id, "offset": offset,
+                                  "paragraphs": [{"paragraph_id": key, "text": span[2]} for key, span in page],
                                   "next_offset": next_offset if next_offset < len(spans) else None}
+                        read_results.add(call_id)
                         record("read", "prose", "读取章节段落", f"读取 {len(page)} 段。", target=item_id)
                     elif name == "report_progress":
                         comment = args.get("comment")
@@ -800,6 +888,8 @@ def run_creative_agent(profile, env_file, task, snapshot, fields, edit_project, 
                             if not changes or any(not isinstance(value, str) for value in changes.values()):
                                 raise ValueError("请直接填写改写后的文字，例如梗概的 summary 或故事线的 event、conflict、outcome。")
                             if name == "create_story_line":
+                                if not changes.get("name", "").strip() or not changes.get("event", "").strip():
+                                    raise ValueError("请填写故事线名称和关键事件。")
                                 operations = [{"op": "create", "kind": "story", "fields": changes}]
                             else:
                                 operations = [{"op": "update", "kind": design_tools[name], "id": args["id"], "fields": changes}]
@@ -815,7 +905,8 @@ def run_creative_agent(profile, env_file, task, snapshot, fields, edit_project, 
                             if chapter.get("completion") in ("self_reviewed", "complete"):
                                 raise ValueError("章节已有更高或相同状态，无需重复标记。")
                             operations = [{"op": "update", "kind": "prose", "id": chapter["id"],
-                                           "fields": {"completion": "self_reviewed", "chapterSummary": recap.strip()}}]
+                                           "fields": {"completion": "self_reviewed", "chapterSummary": recap.strip(),
+                                                      "continuity": continuity_delta(args["continuity"])}}]
                         if append_section:
                             rows = (staged["pending"] or staged["base"])["prose"]
                             item = next((row for row in rows if row["id"] == args["id"]), None)
@@ -837,9 +928,9 @@ def run_creative_agent(profile, env_file, task, snapshot, fields, edit_project, 
                             content = normalize_chapter_breaks(content)
                             previous = item.get("content", "").rstrip()
                             notes = item.get("sectionNotes", "").rstrip()
-                            section = content.strip()
-                            merged = "\n\n".join(filter(None, (previous, section)))
-                            start = len(merged) - len(section)
+                            final_text = content.strip()
+                            merged = "\n\n".join(filter(None, (previous, final_text)))
+                            start = len(merged) - len(final_text)
                             operations = [{"kind": "prose", "op": "update", "id": item["id"], "fields": {
                                 "content": merged,
                                 "sectionNotes": "\n\n".join(filter(None, (notes, summary.strip()))),
@@ -862,6 +953,16 @@ def run_creative_agent(profile, env_file, task, snapshot, fields, edit_project, 
                                 }, ensure_ascii=False)})
                                 continue
                         before = staged["pending"] or staged["base"]
+                        prose_writes = [op for op in operations if isinstance(op, dict)
+                                        and op.get("kind") == "prose" and op.get("op") != "delete"
+                                        and isinstance(op.get("fields"), dict) and op["fields"].get("content")]
+                        saving_section = append_section or (name == "propose_edits" and any(
+                            section.is_section(op, before["prose"]) for op in prose_writes))
+                        if saving_section:
+                            if len(prose_writes) != 1 or len(section.calls) != 2 or stage_tool is not None:
+                                raise ValueError("每节先单独调用 plan_section，再单独调用 draft_section，第三轮保存一节定稿。")
+                            if prose_writes[0].get("op") == "create" and len(prose_writes[0]["fields"]["content"]) > 4000:
+                                raise ValueError("每节定稿最多 4000 字，后续分节追加。")
                         revised = edit_project({"operations": operations, "revision": staged["revision"],
                                                "appendSection": append_section, "selfReview": self_review}, staged)
                         for draft in steps:
@@ -895,6 +996,8 @@ def run_creative_agent(profile, env_file, task, snapshot, fields, edit_project, 
                                 record("draft", category, item.get("name", "未命名"), operation.get("reason", "") if removal else "",
                                        target=item["id"], fields=item, status="pending", operation=operation["op"],
                                        **({"keepId": operation.get("keep_id")} if removal else {}))
+                            if saving_section and operation is prose_writes[0]:
+                                (earlier_draft or steps[-1])["feedbackIds"] = section.feedback_ids
                             receipts.append({"kind": category, **{key: item[key] for key in
                                              ("id", "name", "volume", "chapter", "storyLine") if key in item},
                                              "operation": operation["op"]})
@@ -905,6 +1008,11 @@ def run_creative_agent(profile, env_file, task, snapshot, fields, edit_project, 
                                             if key in operation["fields"]} if operation["op"] != "delete" else {}}
                                 for operation in operations
                             ]}, ensure_ascii=False)
+                        if saving_section:
+                            record("progress", "prose", f"第 {section.number} 节 · 定稿", "已按本书风格修订并暂存。")
+                            section.finish()
+                        if auto_revisions and name == "revise_chapter" and original_chapters.get(args["id"], {}).get("content"):
+                            revised_ids.add(args["id"])
                         if on_checkpoint:
                             on_checkpoint(staged, [step for step in steps if step["action"] == "draft"],
                                           args.get("id") if name == "revise_chapter" else None)
@@ -945,12 +1053,7 @@ def run_creative_agent(profile, env_file, task, snapshot, fields, edit_project, 
                         options = args.get("options")
                         if not isinstance(options, list) or not 2 <= len(options) <= 6:
                             raise ValueError("随机工具需要 2 到 6 个候选项。")
-                        if any(step["action"] == "draw" for step in steps):
-                            raise ValueError("这一步已经抽取过，请使用该结果。")
-                        staged, draw = draw_option({**args, "count": 1}, staged, "ai")
-                        winner = draw["set"]["options"][draw["winner"]]["label"]
-                        record("draw", "randomDraws", draw["set"]["title"], winner, target=draw["id"], draw=draw)
-                        result = {"status": "ok", "winner": winner, "recordId": draw["id"]}
+                        result = draw_once(args)
                     elif name == "finish_turn":
                         status, summary, note = args["status"], args["summary"], args["next_step"]
                         next_kind = args.get("next_kind", "")
@@ -961,8 +1064,15 @@ def run_creative_agent(profile, env_file, task, snapshot, fields, edit_project, 
                         if call_index != len(calls) - 1:
                             raise ValueError("finish_turn 必须是本轮最后一个工具调用。")
                         completed = status == "completed"
+                        if completed and section.calls:
+                            raise ValueError("本节尚未定稿，请完成第三轮修订后再结束。")
                         if completed and batch_write_failed:
                             raise ValueError("同批草案没有通过校验，请修正草案后再结束。")
+                        if completed and revised_ids:
+                            for chapter in (staged["pending"] or staged["base"])["prose"]:
+                                if chapter["id"] in revised_ids and (chapter.get("completion") not in {"self_reviewed", "complete"}
+                                        or not chapter.get("chapterSummary", "").strip()):
+                                    raise ValueError(f"请先用 self_review_chapter 自审修订后的《{chapter['name']}》并更新整章总结。")
                         if completed and single_chapter:
                             chapter_ids = changed_chapters(staged)
                             ready = [chapter for chapter in (staged["pending"] or staged["base"])["prose"]

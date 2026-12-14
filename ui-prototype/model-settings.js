@@ -1,27 +1,36 @@
-const modelSettingsKey = 'wal.ui-prototype.model-connection.v1';
 const modelDefaults = {
  base: 'https://api.deepseek.com/v1', model: 'deepseek-flash', keyEnv: 'DEEPSEEK_API_KEY',
- timeout: 90, context: 32768, output: 1024, tokenField: 'max_tokens',
+ timeout: 90, context: 500000, output: 100000, tokenField: 'max_tokens',
  thinking: 'none', temperature: null, jsonMode: true
 };
 const modelForm = el('modelConnectionForm');
 let modelProfile = {...modelDefaults};
 
-try {
- const saved = JSON.parse(localStorage.getItem(modelSettingsKey));
- if (saved && typeof saved === 'object') modelProfile = {...modelDefaults, ...saved};
-} catch {
- el('modelConnectionStatus').textContent = '无法读取模型配置，已载入默认值。';
-}
-for (const [name, value] of Object.entries(modelProfile)) {
- const field = modelForm.elements.namedItem(name);
- if (!field) continue;
- if (field.type === 'checkbox') field.checked = value === true;
- else field.value = value ?? '';
+function renderSharedModelProfile() {
+ // Fill the controls from the last server response.
+ for (const [name, value] of Object.entries(modelProfile)) {
+  const field = modelForm.elements.namedItem(name);
+  if (!field) continue;
+  if (field.type === 'checkbox') field.checked = value === true;
+  else field.value = value ?? '';
+ }
 }
 
+async function loadSharedWorkbenchSettings() {
+ const settings = await creativeRequest('workbench-settings');
+ modelProfile = settings.profile;
+ agentRequestLimit = settings.maxRequests;
+ maxAgentRequests.value = String(agentRequestLimit);
+ autoAcceptDrafts.checked = settings.autoAccept;
+ renderSharedModelProfile();
+}
+renderSharedModelProfile();
+loadSharedWorkbenchSettings().catch(error => {
+ el('modelConnectionStatus').textContent = '读取服务器设置失败：' + error.message;
+});
+
 function enteredModelProfile() {
- // Only connection metadata is persisted in the browser.
+ // Send connection metadata and the credential variable name.
  const values = modelForm.elements;
  const temperature = values.temperature.value;
  return {
@@ -32,7 +41,7 @@ function enteredModelProfile() {
  };
 }
 
-modelForm.onsubmit = event => {
+modelForm.onsubmit = async event => {
  event.preventDefault();
  const profile = enteredModelProfile();
  if (profile.output >= profile.context) {
@@ -43,12 +52,13 @@ modelForm.onsubmit = event => {
   el('modelConnectionStatus').textContent = '请填写密钥变量名，例如 DEEPSEEK_API_KEY。';
   return;
  }
- modelProfile = profile;
  try {
-  localStorage.setItem(modelSettingsKey, JSON.stringify(profile));
-  el('modelConnectionStatus').textContent = '模型配置已保存。';
- } catch {
-  el('modelConnectionStatus').textContent = '配置已应用，无法保存到当前浏览器。';
+  const saved = await creativeRequest('workbench-settings', {profile});
+  modelProfile = saved.profile;
+  renderSharedModelProfile();
+  el('modelConnectionStatus').textContent = '模型配置已保存到服务器。';
+ } catch (error) {
+  el('modelConnectionStatus').textContent = error.message;
  }
 };
 

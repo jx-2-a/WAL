@@ -259,6 +259,7 @@ button.novel-item { display: block; padding: 12px; text-align: left; overflow-wr
 .novel-form label { display: grid; gap: 6px; }
 .novel-form label.checkbox-label { display: flex; }
 .character-form-column { display: grid; align-content: start; gap: 12px; min-width: 0; }
+.creative-extra-fields { grid-column: 1 / -1; min-width: 0; }
 .novel-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .novel-empty { text-align: center; padding: 44px 16px; }
 .novel-status { margin-top: 12px; }
@@ -474,8 +475,8 @@ textarea:focus {
 
 @media (min-width: 900px) {
   .character-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .character-form-column:first-child { grid-template-rows: auto auto minmax(auto, 1fr); }
-  .character-form-column:first-child > label:last-child { grid-template-rows: auto minmax(auto, 1fr); }
+  .character-form .creative-extra-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .character-form .creative-extra-fields > label:first-child { grid-column: 1 / -1; }
   .character-form > :is(h2, .toolbar, .legacy-relations) { grid-column: 1 / -1; }
 }
 

@@ -25,7 +25,7 @@ from .plan_tool_defs import PLAN_TOOL_DEFINITIONS, execute_plan_tool
 from .auto_tool_defs import AUTO_TOOL_DEFINITIONS, execute_auto_tool
 from .web_tool_defs import WEB_TOOL_DEFINITIONS, execute_web_tool
 from .modes import AgentMode, PLANNING_SYSTEM_PROMPT, AUTONOMOUS_SYSTEM_PROMPT, MODE_SWITCH_MESSAGES
-from wal.skills import WritingSkillRegistry
+
 
 def _strip_if_needed(text: str) -> str:
     """当终端不支持 Emoji 时，替换为 ASCII"""
@@ -266,12 +266,6 @@ class AgentLoop:
                     )
             except Exception:
                 pass
-
-        # 已安装 Skill 只注入当前阶段所需的压缩规则，避免参考资料挤占小说上下文。
-        stage = "outline" if mode == AgentMode.PLANNING else "draft"
-        skill_guidance = WritingSkillRegistry().system_guidance(stage)
-        if skill_guidance:
-            prompt += "\n\n" + skill_guidance
 
         return _strip_if_needed(prompt)
 

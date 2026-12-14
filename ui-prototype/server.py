@@ -27,6 +27,7 @@ from publishing.fanqie_verification import request_verification
 from publishing.book_record import draft_book, validate_book
 from draft_schedules import DraftSchedules
 from creative_agent import CHARACTER_IMPORTANCE, normalize_chapter_breaks, run_creative_agent
+from section_writing import archive_feedback, feedback_key
 from model_provider import ModelError, generate_candidates, normalize_profile, provider_request
 
 ROOT = Path(__file__).resolve().parent
@@ -37,6 +38,19 @@ WRITING_SKILLS = WritingSkillRegistry()
 STORE = ROOT.parent / "config" / "creative-api.json"
 AGENT_RULES_FILE = ROOT.parent / "AGENT.md"
 SESSION = secrets.token_urlsafe(32)
+WORKBENCH_SETTINGS = STORE.with_name("workbench-settings.json")
+
+
+def read_workbench_settings():
+    # All clients share execution settings; credentials remain in the environment.
+    defaults = {"profile": {"base": "https://api.deepseek.com/v1", "model": "deepseek-flash",
+                            "keyEnv": "DEEPSEEK_API_KEY", "timeout": 90, "context": 500000,
+                            "output": 100000, "tokenField": "max_tokens", "thinking": "none",
+                            "temperature": None, "jsonMode": True},
+                "maxRequests": 128, "autoAccept": False}
+    if WORKBENCH_SETTINGS.is_file():
+        defaults.update(json.loads(WORKBENCH_SETTINGS.read_text(encoding="utf-8")))
+    return defaults
 LOCK = threading.Lock()
 AGENT_RUNS = set()
 AGENT_PROGRESS = {}
@@ -70,7 +84,7 @@ FIELDS = {
     "story": "name stage event conflict characters outcome completion",
     "network": "name from to relation facts reason",
     "plots": "name scene goal action turn result",
-    "prose": "name volume chapter storyLine completion beat facts previous content sectionNotes chapterSummary lastSectionMarker alternateDraftNotes",
+    "prose": "name volume chapter storyLine completion beat facts previous content sectionNotes chapterSummary continuity lastSectionMarker alternateDraftNotes",
 }
 
 
@@ -84,11 +98,10 @@ def read_agent_rules():
 
 
 def writing_skill_settings():
-    # The settings list and prompt injection share the installed catalog.
-    disabled = WRITING_SKILLS.disabled()
+    # 保留安装文件供查阅，创作请求不加载外部技能。
     return {"skills": [
         {"id": skill.identifier, "title": skill.title,
-         "enabled": skill.identifier not in disabled}
+         "enabled": False}
         for skill in WRITING_SKILLS.available()
     ]}
 
@@ -231,8 +244,8 @@ def prepare_automatic_edit(body, project, support_kind=None):
         raise ValueError("草案的名称或字段长度超出当前分类上限。")
     if kind == "synopsis" and not item.get("summary", "").strip():
         raise ValueError("请补写故事梗概正文。")
-    if kind == "story" and any(not item.get(field, "").strip() for field in ("event", "conflict", "outcome")):
-        raise ValueError("故事线需有关键事件、冲突和走向。请用 create_story_line 提交完整文字。")
+    if kind == "story" and not item.get("event", "").strip():
+        raise ValueError("请写明故事线当前发生的事。")
     if kind == "prose" and not item.get("content", "").strip():
         raise ValueError("续章须在 content 字段提交正文；章纲和相关事实请分开填写。")
     if synopsis_update or support_update:
@@ -253,6 +266,11 @@ def publish_project(body, existing):
     project_status = body.get("projectStatus", old_status)
     old_publication = existing.get("nightlyPublish", False) if existing else False
     nightly_publish = body.get("nightlyPublish", old_publication)
+    old_tasks = existing.get("projectTasks") if existing else None
+    project_tasks = body.get("projectTasks", old_tasks)
+    if project_tasks is not None and (not isinstance(project_tasks, list) or len(project_tasks) > 200
+                                      or any(not isinstance(task, dict) for task in project_tasks)):
+        raise ValueError("项目任务列表无效。")
     if type(nightly_publish) is not bool:
         raise ValueError("投稿任务状态无效。")
     if project_status not in ("active", "locked", "finished"):
@@ -295,7 +313,9 @@ def publish_project(body, existing):
     if existing and (source, reference, resources) == (existing["storySource"], existing.get("referenceData", {}), existing["base"]) and not body.get("revision") and not body.get("discardPending"):
         if project_rules != existing.get("agentRules", "") or project_status != old_status or nightly_publish != old_publication:
             return {**existing, "name": name, "agentRules": project_rules, "projectStatus": project_status,
-                    "nightlyPublish": nightly_publish, "revision": uuid4().hex}
+                    "nightlyPublish": nightly_publish, "projectTasks": project_tasks, "revision": uuid4().hex}
+        if project_tasks != old_tasks:
+            return {**existing, "name": name, "projectTasks": project_tasks}
         return {**existing, "name": name} if name != existing["name"] else existing
     if existing and existing["pending"] is not None:
         same_revision = body.get("revision") == existing["revision"]
@@ -306,6 +326,9 @@ def publish_project(body, existing):
     if existing and existing["pending"] is not None:
         status = "discarded" if body.get("discardPending") is True else "applied"
         if status == "applied":
+            for step in steps:
+                if step.get("status") == "pending" and step.get("kind") == "prose" and step.get("fields") in resources["prose"]:
+                    archive_feedback(existing, step)
             rename = existing.get("pendingProjectName")
             if rename and (existing["name"] != rename["base"] or name != rename["name"]):
                 raise Conflict("项目名称已经变化，请重新核对改名草案。")
@@ -326,11 +349,12 @@ def publish_project(body, existing):
         "liveReview": None,
         "agentHandoff": handoff,
         "projectNotes": existing.get("projectNotes", []) if existing else [],
+        "feedbackHistory": existing.get("feedbackHistory", []) if existing else [],
         "bookRecord": existing.get("bookRecord") if existing else None,
         "pendingAgentHandoff": None,
         "pendingProjectName": None,
         "name": name, "storySource": source, "agentRules": project_rules, "projectStatus": project_status,
-        "nightlyPublish": nightly_publish,
+        "nightlyPublish": nightly_publish, "projectTasks": project_tasks,
         "referenceData": reference, "base": resources, "pending": None,
         "revision": uuid4().hex,
         "automaticSource": existing.get("automaticSource") if existing else None,
@@ -506,7 +530,8 @@ def edit_project(body, project, *, allow_self_review=False):
                 "content" in fields and fields["content"] != item.get("content", "")
             ):
                 item.pop("chapterSummary", None)
-                if item.get("completion") == "self_reviewed":
+                item.pop("continuity", None)
+                if item.get("completion") in {"self_reviewed", "complete"}:
                     item["completion"] = "draft"
             item.update(fields)
         if kind == "items":
@@ -533,8 +558,10 @@ def edit_project(body, project, *, allow_self_review=False):
                     raise ValueError("章节标题与本项目已有章节重复，请换一个章名。")
             if fields.get("completion") == "complete":
                 raise ValueError("章节完成状态由作者在章节页确认。")
+            if "continuity" in fields and not allow_self_review:
+                raise ValueError("跨章细节随整章自审保存。")
             if fields.get("completion") == "self_reviewed" and (
-                not allow_self_review or action != "update" or set(fields) != {"completion", "chapterSummary"}
+                not allow_self_review or action != "update" or set(fields) != {"completion", "chapterSummary", "continuity"}
                 or not 1 <= len(fields.get("chapterSummary", "").strip()) <= 1200
                 or not item.get("content", "").strip()
             ):
@@ -649,6 +676,9 @@ class Handler(FrontendHandler):
         if not self.authorized():
             return self.reply(403, {"error": "需要有效的本机会话令牌。"})
         try:
+            if path == "/api/v1/workbench-settings":
+                with LOCK:
+                    return self.reply(200, read_workbench_settings())
             if path == "/api/v1/draft-schedules":
                 project = parse_qs(urlsplit(self.path).query).get("project", [""])[0]
                 return self.reply(200, {"items": self.server.schedules.list(project)})
@@ -720,6 +750,11 @@ class Handler(FrontendHandler):
             if project is not None:
                 view = {key: value for key, value in project.items()
                         if key not in {"randomDraws", "automaticSource", "automaticEntries", "agentCheckpoint"}}
+                project_key = path.removeprefix(prefix)
+                if re.fullmatch(r"[a-zA-Z0-9-]+", project_key):
+                    plan_file = STORE.parent / "nightly-workbench" / f"{project_key}.json"
+                    if plan_file.is_file():
+                        view["nightlyPlan"] = json.loads(plan_file.read_text(encoding="utf-8"))
                 checkpoint = project.get("agentCheckpoint")
                 if checkpoint:
                     view["agentCheckpoint"] = {
@@ -831,8 +866,38 @@ class Handler(FrontendHandler):
             return self.schedule_action()
         if self.path == "/api/v1/agent-rules":
             return self.save_agent_rules()
+        if self.path == "/api/v1/workbench-settings":
+            if not self.headers.get("Origin"):
+                return self.reply(403, {"error": "请通过工作台保存设置。"})
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                if not 0 < length <= 4096:
+                    raise ValueError("设置请求过大或为空。")
+                changes = json.loads(self.rfile.read(length))
+                if not isinstance(changes, dict) or not changes or changes.keys() - {"profile", "maxRequests", "autoAccept"}:
+                    raise ValueError("设置字段无效。")
+                if "profile" in changes:
+                    profile = normalize_profile(changes["profile"])
+                    if profile["keyEnv"] and not re.fullmatch(r"[A-Z][A-Z0-9_]*_API_KEY", profile["keyEnv"]):
+                        raise ValueError("请填写密钥变量名。")
+                    keys = read_workbench_settings()["profile"].keys()
+                    changes["profile"] = {key: profile[key] for key in keys}
+                if "maxRequests" in changes and (type(changes["maxRequests"]) is not int
+                                                  or not 2 <= changes["maxRequests"] <= 1024):
+                    raise ValueError("每步请求上限须为 2 到 1024。")
+                if "autoAccept" in changes and type(changes["autoAccept"]) is not bool:
+                    raise ValueError("自动审核状态无效。")
+                with LOCK:
+                    settings = {**read_workbench_settings(), **changes}
+                    WORKBENCH_SETTINGS.parent.mkdir(parents=True, exist_ok=True)
+                    temp = WORKBENCH_SETTINGS.with_suffix(".tmp")
+                    temp.write_text(json.dumps(settings, ensure_ascii=False), encoding="utf-8")
+                    temp.replace(WORKBENCH_SETTINGS)
+                return self.reply(200, settings)
+            except (TypeError, ValueError) as error:
+                return self.reply(400, {"error": str(error)})
         if self.path == "/api/v1/writing-skills":
-            return self.save_writing_skill()
+            return self.reply(403, {"error": "外部写作技能已关闭，仅供查阅。"})
         if self.path in {"/api/v1/models/check", "/api/v1/models/candidates"}:
             return self.model_action()
         parts = self.path.strip("/").split("/")
@@ -962,13 +1027,16 @@ class Handler(FrontendHandler):
                             raise ValueError("请选择已同步的章节，并填写 1 至 240 字的建议。")
                         label = ("第" + chapter.get("chapter", "") + "章 " + chapter.get("name", ""))[:42]
                         note = f"续写评价（{label}）：" + " ".join(feedback.split())
-                        if not any(item["text"] == note for item in previous):
+                        key = feedback_key(note)
+                        repeated = any(feedback_key(entry["text"]) == key
+                                       for entry in [*previous, *existing.get("feedbackHistory", [])])
+                        if not repeated:
                             if len(previous) >= 8:
                                 raise ValueError("助手备忘已满，请在助手备忘中整理后重试。")
                             previous = [*previous, {"id": uuid4().hex, "text": note}]
                             projects[project_id] = {**existing, "projectNotes": previous}
                             write_store(projects)
-                        return self.reply(200, {"projectNotes": previous})
+                        return self.reply(200, {"projectNotes": previous, "duplicate": repeated})
                     if body.get("baseIds") != [item["id"] for item in previous]:
                         raise Conflict("助手备忘已有更新，当前编辑已保留。")
                     text = body.get("text")
@@ -1154,7 +1222,7 @@ class Handler(FrontendHandler):
                              "本轮只补交接明确指出、会影响下一章的资料。已有条目用 update，缺档才用 create。"
                              "补齐这一项后，交接回章节。")
                 elif next_kind == "story":
-                    task += " 用 create_story_line 写入关键事件、冲突和走向。收到草案 ID 后可用 update_story_line 补全同一条，再调用 finish_turn。"
+                    task += " 用 create_story_line 写入名称和关键事件，未定的走向可以留空。收到草案 ID 后如需修改，用 update_story_line 更新同一条，再调用 finish_turn。"
                 else:
                     task += " 用 propose_edits 提交 create 操作。"
                 chapter_numbering = None
@@ -1180,11 +1248,11 @@ class Handler(FrontendHandler):
                                 fields = operation.get("fields")
                                 if item and item["id"] not in existing_ids and isinstance(fields, dict):
                                     if fields.get("name", item["name"]) != item["name"]:
-                                        raise ValueError("本轮新故事线已分配名称，请先补齐其余字段。")
+                                        raise ValueError("本轮新故事线已有名称，只能修改其余字段。")
                                     updated = edit_project(change, project)
                                     edited = next(row for row in updated["pending"]["story"] if row["id"] == item["id"])
-                                    if any(not edited.get(field, "").strip() for field in ("event", "conflict", "outcome")):
-                                        raise ValueError("故事线仍需保留关键事件、冲突和走向。")
+                                    if not edited.get("event", "").strip():
+                                        raise ValueError("故事线仍需保留关键事件。")
                                     return updated
                         raise ValueError("本轮已有一条暂存草案，只能补充当前暂存条目。")
                     if not isinstance(operations, list) or any(
@@ -1198,12 +1266,6 @@ class Handler(FrontendHandler):
                             {**operation, "fields": {**operation["fields"], **chapter_numbering}}
                         ]}
                     return prepare_automatic_edit(change, project, support_kind)
-            skill_stage = {
-                "synopsis": "outline", "story": "outline", "network": "outline",
-                "characters": "outline", "setting": "setting", "items": "setting", "prose": "chapter",
-            }.get(next_kind)
-            if body.get("singleChapter") is True:
-                skill_stage = "chapter"
             def report_progress(phase=None, step=None):
                 # Keep running activity separate from committed records.
                 with LOCK:
@@ -1216,8 +1278,39 @@ class Handler(FrontendHandler):
             current_revision = snapshot["revision"]
             immediate_review = (body.get("autoApplySubmissions") is True and interactive
                                 and snapshot["pending"] is None and snapshot.get("projectStatus", "active") == "active")
-            incremental_review = (body.get("autoApplyParagraphs") is True and not immediate_review and snapshot["pending"] is None
-                                  and body.get("singleChapter") is not True)
+            auto_revisions = body.get("autoApplyParagraphs", read_workbench_settings()["autoAccept"]) is True
+            revised_ids = set()
+
+            def approve_revisions(current, staged, steps):
+                # Commit reviewed paragraph edits together with the final turn under the project lock.
+                nonlocal current_revision
+                if not revised_ids or current.get("projectStatus", "active") != "active":
+                    return
+                chapters = current["base"]["prose"]
+                changes = []
+                for step in steps:
+                    if (step["action"] != "draft" or step["kind"] != "prose" or step.get("operation") != "update"
+                            or step.get("status") != "pending" or step["target"] not in revised_ids):
+                        continue
+                    row = step["fields"]
+                    before = next((item for item in chapters if item["id"] == row["id"]), None)
+                    if (not before or not before.get("content", "").strip() or row not in staged["pending"]["prose"]
+                            or row["content"] == before["content"] or not row["content"].strip()
+                            or row.get("completion") not in {"self_reviewed", "complete"}
+                            or not row.get("chapterSummary", "").strip()
+                            or any(before.get(k) != row.get(k) for k in ("name", "storyLine"))
+                            or chapter_slot(before) != chapter_slot(row)):
+                        continue
+                    changes.append({"kind": "prose", "before": before, "after": row})
+                    approved[step["id"]] = row
+                    archive_feedback(current, {**step, "runId": live["runId"], "status": "applied"})
+                if changes:
+                    replacements = {change["after"]["id"]: change["after"] for change in changes}
+                    current["base"] = {**current["base"], "prose": [replacements.get(c["id"], c) for c in chapters]}
+                    current_revision = staged["revision"]
+                    review = current.get("liveReview") or {}
+                    current["liveReview"] = {**review, "revision": current_revision,
+                                             "changes": [*review.get("changes", []), *changes]}
 
             def submit_draft(staged, draft):
                 # Commit only the nominated row and keep unrelated drafts staged.
@@ -1257,6 +1350,8 @@ class Handler(FrontendHandler):
                         *live_review.get("changes", []), {"kind": kind, "before": before, "after": row},
                     ]}
                     applied = {**draft, "runId": live["runId"], "status": "applied"}
+                    if kind == "prose":
+                        archive_feedback(current, applied)
                     current.update(base={**base, kind: rows}, revision=revision, liveReview=review,
                                    agentSteps=[*current.get("agentSteps", []), applied][-100:])
                     checkpoint = current.get("agentCheckpoint")
@@ -1290,34 +1385,8 @@ class Handler(FrontendHandler):
                     current = projects.get(project_id)
                     if current is None or current["revision"] != current_revision:
                         raise Conflict("项目已变化，无法保存本轮草稿。")
-                    if incremental_review and paragraph_target and not live["pause"].is_set():
-                        before = next((item for item in current["base"]["prose"] if item["id"] == paragraph_target), None)
-                        after = next((item for item in staged["pending"]["prose"] if item["id"] == paragraph_target), None)
-                        if (before and after and before.get("content", "") != after.get("content", "")
-                                and after.get("content", "").strip() not in ("", "测试", "占位", "待补充")):
-                            only_paragraph = {**current["base"], "prose": [
-                                after if item["id"] == paragraph_target else item for item in current["base"]["prose"]
-                            ]}
-                            if only_paragraph == staged["pending"]:
-                                previous_review = current.get("liveReview") or {}
-                                chapters = dict(previous_review.get("chapters", {}))
-                                prior = chapters.get(paragraph_target)
-                                earliest = prior["before"] if prior else before
-                                known = prior.get("acceptedContent", []) if prior else []
-                                chapters[paragraph_target] = {"before": earliest, "after": after,
-                                    "acceptedContent": [*known, sha256(before.get("content", "").encode()).hexdigest()][-32:]}
-                                current_revision = uuid4().hex
-                                review = {**previous_review, "revision": current_revision, "chapters": chapters}
-                                current.update(base=only_paragraph, revision=current_revision, liveReview=review)
-                                for step in drafts:
-                                    if step["kind"] == "prose" and step["target"] == paragraph_target:
-                                        approved[step["id"]] = after
-                                live["liveReview"] = review
-                                live["steps"] = [{**step, "status": "applied"} if step["id"] in approved else step
-                                                 for step in live["steps"]]
-                                current["agentCheckpoint"] = None
-                                write_store(projects)
-                                return
+                    if auto_revisions and paragraph_target:
+                        revised_ids.add(paragraph_target)
                     current["agentCheckpoint"] = {
                         "runId": live["runId"], "baseRevision": current_revision,
                         "savedAt": datetime.now(timezone.utc).isoformat(),
@@ -1379,12 +1448,12 @@ class Handler(FrontendHandler):
                 answer, staged, steps, handoff, completed = run_creative_agent(
                     profile, ROOT.parent / ".env", task, snapshot, FIELDS, editor, add_random_draw,
                     author_rules=read_agent_rules()["content"], project_rules=project_rules,
-                    skill_guidance=WRITING_SKILLS.system_guidance(skill_stage), on_progress=report_progress,
+                    on_progress=report_progress,
                     max_requests=max_requests, target=target_step, on_checkpoint=save_checkpoint,
                     should_pause=live["pause"].is_set,
                     single_chapter=next_kind == "prose" or body.get("singleChapter") is True,
                     previous_chapter=previous_chapter,
-                    submit_draft=submit_draft if immediate_review else None,
+                    auto_revisions=auto_revisions, submit_draft=submit_draft if immediate_review else None,
                     fanqie_tool=run_fanqie_tool if interactive and turn_id and not scheduled and not automatic else None,
                 )
                 if automatic and completed and not any(
@@ -1416,6 +1485,8 @@ class Handler(FrontendHandler):
                         steps = [step for step in live["steps"] if step["action"] != "draft"]
                         steps.append({"id": uuid4().hex, "action": "reply", "kind": "other",
                                       "title": "本轮已暂停", "detail": answer})
+                    if completed and staged.get("pending") is not None:
+                        approve_revisions(current, staged, steps)
                     if approved:
                         if not completed:
                             steps = [*live["steps"], *[step for step in steps if step["action"] == "reply"]]
@@ -1442,10 +1513,10 @@ class Handler(FrontendHandler):
                     if handoff is not None:
                         note = handoff.pop("projectNote", "")
                         notes = current.get("projectNotes", [])
-                        normalized = " ".join(normalize("NFKC", note).split()).casefold()
-                        if completed and normalized and not any(
-                            " ".join(normalize("NFKC", entry["text"]).split()).casefold() == normalized
-                            for entry in notes
+                        normalized = feedback_key(note)
+                        if completed and normalized and len(notes) < 8 and not any(
+                            feedback_key(entry["text"]) == normalized
+                            for entry in [*notes, *current.get("feedbackHistory", [])]
                         ):
                             current["projectNotes"] = [*notes, {"id": uuid4().hex, "text": note}][-8:]
                         handoff = {**handoff, "sourceRevision": revision}
@@ -1510,39 +1581,6 @@ class Handler(FrontendHandler):
             return self.reply(202, {"action": self.server.service_action})
         finally:
             threading.Thread(target=self.server.shutdown, daemon=True).start()
-
-    def save_writing_skill(self):
-        # A single toggle updates only that skill, even across multiple tabs.
-        if self.headers.get("Origin") is None:
-            return self.reply(403, {"error": "请通过本地工作台管理写作技能。"})
-        try:
-            length = int(self.headers.get("Content-Length", "0"))
-            if self.headers.get_content_type() != "application/json" or not 0 < length <= 4096:
-                raise ValueError("需要有效的 JSON 请求。")
-            self.connection.settimeout(15)
-            body = json.loads(self.rfile.read(length))
-            if not isinstance(body, dict) or type(body.get("enabled")) is not bool:
-                raise ValueError("技能状态无效。")
-            identifier = body.get("id")
-            if not any(skill.identifier == identifier for skill in WRITING_SKILLS.available()):
-                raise ValueError("找不到已安装的写作技能。")
-            with LOCK:
-                disabled = WRITING_SKILLS.disabled()
-                if body["enabled"]:
-                    disabled.discard(identifier)
-                else:
-                    disabled.add(identifier)
-                path = WRITING_SKILLS.preferences_path
-                path.parent.mkdir(parents=True, exist_ok=True)
-                temporary = path.with_suffix(".tmp")
-                temporary.write_text(json.dumps(sorted(disabled)), encoding="utf-8")
-                temporary.replace(path)
-                saved = writing_skill_settings()
-            return self.reply(200, saved)
-        except ValueError as error:
-            return self.reply(400, {"error": str(error)})
-        except OSError:
-            return self.reply(500, {"error": "无法保存写作技能设置。"})
 
     def save_agent_rules(self):
         # Use the revision from the settings form to protect manual file edits.

@@ -283,7 +283,7 @@
      </nav>
      <form id="chapterFeedbackForm" class="card novel-form" hidden>
       <label>续写建议<textarea name="feedback" maxlength="240" required placeholder="例如：下一章从吴有田开沟写起，留意时间衔接。"></textarea></label>
-      <div class="project-actions"><button type="submit" class="primary">保存到备忘</button><span role="status" id="chapterFeedbackStatus"></span></div>
+      <div class="project-actions"><button type="submit" class="primary">引导下次续写</button><span role="status" id="chapterFeedbackStatus"></span></div>
      </form>
     </div>
    </section>
@@ -2047,6 +2047,32 @@ function renderStoryNetworkRoute(route, item, stories) {
  route.replaceChildren(from, link, to);
 }
 
+const extraCreativeFields = {
+ characters: {title: '更多资料与人物记录', keys: ['importance', 'conflict', 'arc']},
+ story: {title: '状态、阶段与走向', keys: ['stage', 'completion', 'characters', 'outcome']},
+ setting: {title: '分类与备注', keys: ['category', 'notes']}
+};
+
+function createExtrasToggle(panel, title, records) {
+ // 复用已绑定的输入框，展开时重新测量长文本。
+ const toggle = document.createElement('button');
+ toggle.type = 'button';
+ toggle.className = 'disclosure-button';
+ toggle.textContent = title;
+ panel.id = 'creativeExtraFields';
+ toggle.setAttribute('aria-controls', records ? panel.id + ' characterRecords' : panel.id);
+ const setOpen = open => {
+  // 人物记录与补充字段共用同一个入口。
+  toggle.setAttribute('aria-expanded', String(open));
+  panel.hidden = !open;
+  if (records) records.hidden = !open;
+  if (open) scheduleCreativeTextareaLayout();
+ };
+ toggle.onclick = () => setOpen(panel.hidden);
+ setOpen(false);
+ return toggle;
+}
+
 function renderNovel() {
  // 人物和故事线独立编辑，其他资料沿用现有布局。
  const project = novelProject();
@@ -2144,6 +2170,9 @@ function renderNovel() {
   form.append(column);
   return column;
  }) : [form];
+ const extras = !readOnly && extraCreativeFields[novelTab];
+ const panel = extras ? document.createElement('div') : null;
+ if (panel) panel.className = 'stack creative-extra-fields';
  fields.forEach(([key,title,multiline], index)=>{
   // 左右两列独立堆叠，同列字段保持原有顺序。
   if (key === 'sectionNotes' || (key === 'alternateDraftNotes' && !selected[key])) return;
@@ -2225,6 +2254,7 @@ function renderNovel() {
     if (route && key === 'relation') renderStoryNetworkRoute(route, selected, project.story);
     if (novelTab === 'prose' && key === 'content') {
      delete selected.chapterSummary;
+     delete selected.continuity;
      const status = form.querySelector('[data-chapter-completion]');
      status.querySelector('[value="complete"]').disabled = !input.value.trim();
      if (selected.completion === 'self_reviewed' || (!input.value.trim() && selected.completion === 'complete')) {
@@ -2258,7 +2288,9 @@ function renderNovel() {
    };
   }
   label.append(input);
-  (networkFields && !multiline ? networkFields : columns[index % columns.length]).append(label);
+  if (extras && extras.keys.includes(key)) panel.append(label);
+  else if (character && extras) columns[key === 'desire' ? 1 : 0].append(label);
+  else (networkFields && !multiline ? networkFields : columns[index % columns.length]).append(label);
  });
  if (singleSynopsis) {
   form.append(synopsisDetailsEditor(selected, Boolean(readOnly)));
@@ -2267,16 +2299,20 @@ function renderNovel() {
  const actions=document.createElement('div');actions.className='toolbar';
  const hint=document.createElement('span');hint.className='muted';hint.textContent=readOnly ? creativePreviewRecord.label : '编辑自动保存';
  if (character && selected.relations?.trim()) {
-  const legacy = document.createElement('details');
-  const summary = document.createElement('summary');
+  const legacy = document.createElement('div');
+  const summary = document.createElement('strong');
   const text = document.createElement('p');
   legacy.className = 'legacy-relations';
   summary.textContent = '旧版关系备注';
   text.textContent = selected.relations;
   legacy.append(summary, text);
-  form.append(legacy);
+  (panel ?? form).append(legacy);
  }
- actions.append(hint);form.append(actions);editor.append(form);
+ if (panel) actions.append(createExtrasToggle(panel, extras.title, character ? el('characterRecords') : null));
+ actions.append(hint);
+ form.append(actions);
+ if (panel) form.append(panel);
+ editor.append(form);
  scheduleCreativeTextareaLayout();
 }
 const characterRecordTypes = {
@@ -2401,7 +2437,7 @@ function openCharacterEditor() {
  el('creationPage').hidden = true;
  el('characterEditPage').hidden = false;
  activeRecordType = 'relations';
- el('characterRecords').hidden = Boolean(creativePreviewRecord);
+ el('characterRecords').hidden = true;
  if (!creativePreviewRecord) renderCharacterRecords(novelProject(), novelSelection);
  el('pageLocation').textContent = '人物 / ' + (creativePreviewRecord?.label ?? '编辑');
  el('novelEditor').querySelector('input')?.focus();

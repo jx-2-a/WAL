@@ -12,12 +12,6 @@ from zoneinfo import ZoneInfo
 
 
 ORIGIN = "http://127.0.0.1:18766"
-PROFILE = {
-    "base": "https://api.deepseek.com/v1", "model": "deepseek-flash",
-    "keyEnv": "DEEPSEEK_API_KEY", "timeout": 90, "context": 65536,
-    "output": 8192, "tokenField": "max_tokens", "thinking": "none",
-    "temperature": None, "jsonMode": True,
-}
 
 
 def run(args):
@@ -122,11 +116,12 @@ def run_project(args, api, route, name, state, snapshot):
             continue
         if max(rows, default=0) != number - 1:
             raise RuntimeError(f"无法接续第 {number} 章，请核对工作台章号。")
+        settings = api("/api/v1/workbench-settings")
         result = request("/agent", {
             "task": f"午夜写作任务。只写第 {number} 章，整章自审后用 submit_draft 归档。"
                     "随正文补充的必要资料也分别提交，最后结束本轮。",
-            "revision": snapshot["revision"], "profile": PROFILE, "clientTurnId": uuid4().hex,
-            "singleChapter": True, "autoApplySubmissions": True, "maxRequests": 128,
+            "revision": snapshot["revision"], "profile": settings["profile"], "clientTurnId": uuid4().hex,
+            "singleChapter": True, "autoApplySubmissions": True, "maxRequests": settings["maxRequests"],
         }, timeout=7200)
         snapshot = read_project()
         rows = chapters(snapshot)
@@ -140,6 +135,7 @@ def run_project(args, api, route, name, state, snapshot):
         book = (snapshot.get("bookRecord") or {}).get("title")
         if plan.get("publicationBook") != book:
             plan["publicationBook"] = book
+            plan["publishStart"] = published + 1
             plan["publishEnd"] = min(plan["end"], published + args.count)
             save_plan()
         for number in range(published + 1, plan["publishEnd"] + 1):
