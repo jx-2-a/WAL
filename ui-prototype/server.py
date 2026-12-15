@@ -655,6 +655,43 @@ def add_random_draw(body, project, trigger):
     return {**project, "randomDraws": [*kept, record]}, record
 
 
+def approve_turn_materials(current, pending, steps, revision):
+    # Only merge validated non-chapter edits from the completed turn.
+    changes = []
+    for step in steps:
+        kind = step.get("kind")
+        if step["action"] != "draft" or step.get("status") != "pending":
+            continue
+        if (kind not in {"story", "synopsis", "characters", "setting", "network", "items"}
+                or step.get("operation") not in {"create", "update"}):
+            return False
+        row = step["fields"]
+        if row not in pending[kind] or row["id"] != step["target"]:
+            return False
+        before = next((item for item in current["base"][kind] if item["id"] == row["id"]), None)
+        if (before is None) != (step["operation"] == "create"):
+            return False
+        changes.append({"kind": kind, "before": before, "after": row})
+    if not changes or pending.keys() != current["base"].keys():
+        return False
+    # Require the entire remaining difference to match these steps, including linked rows.
+    expected = {kind: {row["id"]: row for row in rows} for kind, rows in current["base"].items()}
+    for change in changes:
+        row = change["after"]
+        expected[change["kind"]][row["id"]] = row
+    if any(len(rows) != len(expected[kind]) or expected[kind] != {row["id"]: row for row in rows}
+           for kind, rows in pending.items()):
+        return False
+    review = current.get("liveReview") or {}
+    current["liveReview"] = {**review, "revision": revision,
+                             "changes": [*review.get("changes", []), *changes]}
+    current["base"] = pending
+    for step in steps:
+        if step.get("status") == "pending" and step["action"] in {"draft", "handoff"}:
+            step["status"] = "applied"
+    return True
+
+
 class Conflict(ValueError):
     """The submitted snapshot is stale or has unapplied edits."""
 
@@ -1505,6 +1542,12 @@ class Handler(FrontendHandler):
                         steps = [{**step, "status": "applied"} if
                                  step["id"] in approved and approved[step["id"]] == step.get("fields") else step
                                  for step in steps]
+                    if (completed and immediate_review and staged.get("pending") is not None
+                            and not staged.get("pendingProjectName") and current.get("projectStatus", "active") == "active"
+                            and approve_turn_materials(current, staged["pending"], steps, staged["revision"])):
+                        staged = {**staged, "pending": None}
+                        approved.update({step["id"]: step["fields"] for step in steps
+                                         if step["action"] == "draft" and step.get("status") == "applied"})
                     if completed and (current.get("agentCheckpoint") or {}).get("runId") == live["runId"]:
                         current["agentCheckpoint"] = None
                     if automatic and completed:
@@ -1529,6 +1572,9 @@ class Handler(FrontendHandler):
                             current["pendingAgentHandoff"] = handoff
                         else:
                             current["agentHandoff"] = handoff if handoff["text"] else None
+                            for step in steps:
+                                if step["action"] == "handoff":
+                                    step["status"] = "applied"
                     steps = [{**step, "runId": live["runId"]} for step in steps]
                     for step in steps:
                         if step.get("operation") == "delete" and step["kind"] == "prose":
