@@ -121,7 +121,8 @@ class SectionWriting:
     def next_tool(self, tool):
         # 每次请求只开放当前阶段。第三轮使用原有的正文保存工具。
         if not self.calls:
-            return tool("plan_section", "先找一个可变化的细节。有发挥空间时提交 3～5 个合理候选，工作台立即加权抽取。"
+            return tool("plan_section", "先读上节末尾，定好人物位置、想做的事和必须现在行动的理由。换地方时想清路线和时间。"
+                        "再找一个可变化的细节。有发挥空间时提交 3～5 个合理候选，工作台立即加权抽取。"
                         "提纲写共同的承接点和落点，给候选留空间。走向已定且无合适变化，或本节已抽过时传空数组。",
                         {"outline": {"type": "string", "maxLength": 800},
                          "category": {"type": "string", "description": "人物反应、剧情变化、场景衬托或伏笔"},
@@ -166,8 +167,9 @@ class SectionWriting:
             raise ValueError(f"请填写本节{'构思' if planning else '初稿'}，最多 {limit} 字符。")
         self.calls.append(function)
         if planning:
-            return "第二轮用 draft_section 将构思写成完整的场景，衬托融进行动和细节。"
+            return "第二轮用 draft_section 接着上节最后一个动作往前写。新场景先让读者看清全貌和人物位置，再写近处的行动。"
         return ("第三轮按作者评价、项目经验和前文的叙述声音修订初稿，核对人物口吻、节奏和衔接。"
+                "连读上节末尾和本节开头，删掉换词重复的动作、对白和解释，核对人物手里的物件与钱数。"
                 "只交修订稿。首节用 propose_edits，后续用 append_chapter_section。")
 
     def finish(self):
